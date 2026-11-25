@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#003caa">
+<title>Painel de Resultados — Universidade Fastfood Milionário</title>
+<link rel="icon" href="logo-unifm.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;600;700;800&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<style>
+html,body{margin:0;background:#003caa}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans Narrow",Roboto,"Helvetica Neue",Arial,sans-serif;font-stretch:condensed;line-height:1.2;-webkit-font-smoothing:antialiased}
+:root{--bg:#003caa;--card:#032d82;--hi:#0a5cff;--gold:#f5c400;--bar:#2f7dff;--line:rgba(255,255,255,.14);--muted:rgba(255,255,255,.74)}
+.ffm{container:ffm/inline-size;min-height:100vh;padding:clamp(14px,2.2cqi,34px);max-width:1920px;margin:0 auto}
+.num{font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:-.01em}
+
+/* Telas de acesso */
+.acesso{min-height:100vh;display:grid;place-items:center;padding:24px}
+.acesso-box{width:min(420px,100%);background:var(--card);border-radius:10px;padding:28px 24px;display:grid;gap:14px}
+.acesso-box img{height:72px;justify-self:center}
+.acesso-box h1{font-size:20px;margin:6px 0 0;text-align:center;text-transform:uppercase;letter-spacing:.04em}
+.acesso-box p{margin:0;color:var(--muted);font-size:15px;text-align:center}
+.campo{display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--muted)}
+.campo input,.campo select{font:inherit;font-size:16px;color:#0b1b3f;background:#fff;border:1px solid #fff;border-radius:7px;padding:10px 12px;min-height:44px;width:100%}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
+.btn{font:inherit;font-weight:700;font-size:16px;background:var(--gold);color:#0b1b3f;border:0;border-radius:7px;padding:11px 20px;cursor:pointer;min-height:44px}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn-sec{font:inherit;font-size:14px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:7px;padding:8px 14px;cursor:pointer}
+.msg{margin:0;font-size:14px}
+.msg.ok{color:#9dffb0}.msg.erro{color:#ffb4a8}
+
+/* Cabeçalho */
+.top{display:flex;align-items:center;gap:clamp(12px,2cqi,32px);flex-wrap:wrap;margin-bottom:clamp(14px,2cqi,28px)}
+.logo{height:clamp(56px,8cqi,124px);width:auto;display:block}
+.vsep{width:1px;align-self:stretch;min-height:60px;background:rgba(255,255,255,.35)}
+.tag{letter-spacing:.32em;font-size:clamp(11px,1.1cqi,17px);line-height:1.8}
+.spacer{flex:1 1 0}
+.clock .dia{font-size:clamp(13px,1.2cqi,19px);letter-spacing:.04em}
+.clock .data{font-size:clamp(18px,1.9cqi,30px);font-weight:600}
+.clock .hora{font-size:clamp(36px,4.6cqi,72px);font-weight:800;line-height:1}
+.mote{letter-spacing:.3em;font-size:clamp(11px,1.05cqi,16px);line-height:1.9}
+
+/* Cartões */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:clamp(8px,1cqi,14px);margin-bottom:clamp(8px,1cqi,14px)}
+.card{container-type:inline-size;background:var(--card);border-radius:6px;padding:clamp(12px,6cqi,22px);min-height:clamp(96px,8.5vw,150px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px}
+.card.hi{background:var(--hi)}
+.label{font-size:clamp(12px,7cqi,22px);text-transform:uppercase;letter-spacing:.02em}
+.val{font-size:clamp(24px,18cqi,72px);display:flex;align-items:center;gap:.25em;white-space:nowrap}
+.hi .val{font-size:clamp(26px,20cqi,80px)}
+.cur{font-size:.7em}
+.ico{width:1em;height:1em;color:var(--gold);flex:none;display:inline-block}
+.ico svg{width:100%;height:100%;display:block}
+.barra{width:100%;height:12px;border-radius:7px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);overflow:hidden;margin-top:4px}
+.barra>div{height:100%;background:var(--gold);border-radius:6px;width:0;transition:width .6s ease}
+
+.meio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(8px,1cqi,14px)}
+@container ffm (max-width:900px){.meio{grid-template-columns:minmax(0,1fr)}.vsep{display:none}}
+.painel{background:var(--card);border-radius:6px;padding:clamp(14px,1.5cqi,24px)}
+.h{font-size:clamp(14px,1.35cqi,21px);font-weight:700;text-transform:uppercase;margin:0 0 10px}
+.legenda{display:flex;gap:28px;font-size:clamp(12px,1cqi,15px);margin:0 0 6px 4px;align-items:center}
+.legenda i{display:inline-block;vertical-align:middle;margin-right:8px}
+.legenda .q{width:16px;height:16px;background:var(--bar)}
+.legenda .l{width:26px;height:4px;background:var(--gold);border-radius:2px}
+.grafico{position:relative;min-height:260px}
+.grafico svg{display:block;width:100%}
+.grafico .tick text{fill:rgba(255,255,255,.85);font-size:13px;font-family:inherit}
+.grafico .domain{stroke:rgba(255,255,255,.5)}
+.grafico .tick line{stroke:rgba(255,255,255,.12)}
+.tip{position:absolute;pointer-events:none;background:#04286f;border:1px solid rgba(255,255,255,.55);border-radius:6px;padding:6px 10px;text-align:center;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.tip b{display:block;font-size:17px}
+.tip span{font-size:12px;color:var(--muted)}
+.lado{display:flex;flex-direction:column;gap:clamp(8px,1cqi,14px);min-width:0}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:clamp(8px,1cqi,14px)}
+.mini .card>div{min-width:0}
+.mini .card{flex-direction:row;justify-content:flex-start;text-align:left;align-items:flex-start;gap:14px}
+.mini .ico{font-size:clamp(24px,13cqi,46px);margin-top:4px}
+.mini .label{font-size:clamp(12px,6.2cqi,20px)}
+.mini .val{font-size:clamp(22px,15cqi,62px)}
+.sub{font-size:clamp(12px,1cqi,16px);text-transform:uppercase}
+.rol{overflow-x:auto}
+.tab{width:100%;border-collapse:collapse;font-size:clamp(13px,1.1cqi,18px)}
+.tab th{font-size:clamp(11px,.85cqi,13px);text-transform:uppercase;font-weight:600;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tab td{padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tab .n{text-align:right;font-variant-numeric:tabular-nums}
+.tab tfoot td{font-weight:800;border-top:2px solid rgba(255,255,255,.45);border-bottom:0;padding-top:10px}
+.sq{display:flex;align-items:center;gap:10px}
+.sq .ico{color:#fff;font-size:22px}
+.tab .barra{width:clamp(80px,12cqi,200px);height:14px;margin:0}
+.tab .barra>div{background:var(--bar)}
+.vazio{color:var(--muted);font-size:14px;margin:8px 0 0}
+.rodape{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:clamp(16px,2.4cqi,34px)}
+.slogan{letter-spacing:.3em;font-size:clamp(16px,1.9cqi,30px);line-height:1.35}
+.slogan:before{content:"";display:block;width:42px;height:4px;background:var(--gold);margin-bottom:14px}
+.slogan b{font-weight:800}
+.logo-pe{height:clamp(44px,5.5cqi,88px)}
+.ferramentas{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.status{font-size:12px;color:var(--muted)}
+
+/* Gestão */
+.gestao{margin-top:clamp(18px,2.4cqi,34px);background:var(--card);border-radius:6px}
+.gestao>summary{cursor:pointer;padding:14px 18px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.gestao-corpo{padding:0 18px 18px;display:grid;gap:24px}
+.gestao h3{margin:0 0 4px;font-size:16px;text-transform:uppercase}
+.ajuda{margin:0 0 10px;color:var(--muted);font-size:14px}
+.form{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
+.form .campo{flex:1 1 160px;min-width:0}
+.x{font:inherit;font-size:13px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:5px;padding:3px 10px;cursor:pointer}
+.carregando{position:fixed;inset:0;display:grid;place-items:center;color:var(--muted);font-size:16px}
+</style>
+</head>
+<body>
+
+<div class="carregando" id="tela-carregando">Carregando…</div>
+
+<!-- Primeiro acesso: definir senhas -->
+<section class="acesso" id="tela-config" hidden>
+  <form class="acesso-box" id="form-config" autocomplete="off">
+    <img src="logo-unifm.png" alt="Universidade Fastfood Milionário">
+    <h1>Primeiro acesso</h1>
+    <p>Defina as duas senhas do painel. Elas só são pedidas uma vez em cada aparelho.</p>
+    <label class="campo">Senha de visualização (TV e equipe, mín. 4 caracteres)<input type="password" name="ver" minlength="4" required autocomplete="new-password"></label>
+    <label class="campo">Senha de gestão (lançar vendas e metas, mín. 6 caracteres)<input type="password" name="gestao" minlength="6" required autocomplete="new-password"></label>
+    <button class="btn" type="submit">Salvar senhas</button>
+    <p class="msg erro" id="config-erro" hidden></p>
+  </form>
+</section>
+
+<!-- Entrada -->
+<section class="acesso" id="tela-login" hidden>
+  <form class="acesso-box" id="form-login">
+    <img src="logo-unifm.png" alt="Universidade Fastfood Milionário">
+    <h1>Painel de Resultados</h1>
+    <p>Digite a senha de visualização ou a de gestão.</p>
+    <label class="campo">Senha<input type="password" name="senha" required autocomplete="current-password"></label>
+    <label class="check"><input type="checkbox" name="lembrar" checked> Lembrar neste aparelho</label>
+    <button class="btn" type="submit">Entrar</button>
+    <p class="msg erro" id="login-erro" hidden></p>
+  </form>
+</section>
+
+<!-- Painel -->
+<div class="ffm" id="tela-painel" hidden>
+  <header class="top">
+    <img class="logo" src="logo-unifm.png" alt="Universidade Fastfood Milionário">
+    <div class="vsep"></div>
+    <div class="tag">PESSOAS<br>NEGÓCIOS<br>LIBERDADE</div>
+    <div class="spacer"></div>
+    <div class="clock"><div class="dia" id="rel-dia">—</div><div class="data" id="rel-data">—</div><div class="hora num" id="rel-hora">—</div></div>
+    <div class="vsep"></div>
+    <div class="mote">DISCIPLINA HOJE.<br>LIBERDADE SEMPRE.</div>
+  </header>
+
+  <section class="kpis">
+    <div class="card"><div class="label">Vendas hoje</div>
+      <div class="val num"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg></span><span data-k="vendasHoje">—</span></div></div>
+    <div class="card"><div class="label">Ticket médio hoje</div>
+      <div class="val num"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="8" cy="8" r="1.5"/></svg></span><span class="cur">R$</span><span data-k="ticketHoje">—</span></div></div>
+    <div class="card hi"><div class="label">Faturamento até agora</div>
+      <div class="val num"><span class="cur">R$</span><span data-k="fatHoje">—</span></div></div>
+    <div class="card"><div class="label">Faturamento no mês</div>
+      <div class="val num"><span class="cur">R$</span><span data-k="fatMes">—</span></div></div>
+    <div class="card"><div class="label">Meta do mês</div>
+      <div class="val num"><span class="cur">R$</span><span data-k="metaMes">—</span></div></div>
+    <div class="card"><div class="label">% da meta</div>
+      <div class="val num"><span data-k="pctMeta">—</span><span class="cur">%</span></div>
+      <div class="barra" data-barra="meta"><div></div></div></div>
+  </section>
+
+  <section class="meio">
+    <div class="painel">
+      <h2 class="h">Evolução do faturamento no mês</h2>
+      <div class="legenda"><span><i class="q"></i>Realizado</span><span><i class="l"></i>Meta</span></div>
+      <div class="grafico" id="grafico"></div>
+    </div>
+    <div class="lado">
+      <div class="mini">
+        <div class="card"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/><path d="M14 10l6-6M17 4h3v3"/></svg></span>
+          <div><div class="label">Falta para a meta</div><div class="val num"><span class="cur">R$</span><span data-k="falta">—</span></div></div></div>
+        <div class="card"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h.01M12 14h.01M16.5 14h.01M7.5 17.5h.01M12 17.5h.01"/></svg></span>
+          <div><div class="label">Dias restantes</div><div class="val num"><span data-k="diasRestantes">—</span></div></div></div>
+        <div class="card"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="13" width="4.5" height="8" rx="1"/><rect x="9.75" y="8" width="4.5" height="13" rx="1"/><rect x="16.5" y="3" width="4.5" height="18" rx="1"/></svg></span>
+          <div><div class="label">Precisamos de</div><div class="val num"><span class="cur">R$</span><span data-k="porDia">—</span></div><div class="sub">por dia</div></div></div>
+      </div>
+      <div class="painel">
+        <h2 class="h">Resultado por squad <span class="sub" style="font-weight:400;opacity:.75">· no mês</span></h2>
+        <div class="rol">
+          <table class="tab">
+            <thead><tr><th>Squad</th><th class="n">Vendas</th><th class="n">Faturamento</th><th class="n">Meta do mês</th><th class="n">% da meta</th><th></th></tr></thead>
+            <tbody id="tb-squads"></tbody>
+            <tfoot><tr><td>TOTAL</td><td class="n" data-k="vendasMes">—</td><td class="n">R$ <span data-k="fatMes">—</span></td><td class="n">R$ <span data-k="metaMes">—</span></td><td class="n"><span data-k="pctMeta">—</span>%</td><td><div class="barra" data-barra="meta"><div></div></div></td></tr></tfoot>
+          </table>
+        </div>
+        <p class="vazio" id="aviso-vazio" hidden>Nenhuma venda lançada neste mês ainda.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="rodape">
+    <div class="slogan">RESULTADOS<br>VIRAM <b>REALIDADE.</b></div>
+    <div class="ferramentas">
+      <span class="status" id="status-atualizacao"></span>
+      <button class="btn-sec" type="button" id="btn-tela-cheia">Tela cheia</button>
+      <button class="btn-sec" type="button" id="btn-sair">Sair</button>
+    </div>
+    <img class="logo-pe" src="logo-unifm.png" alt="Universidade Fastfood Milionário">
+  </footer>
+
+  <details class="gestao" id="gestao" hidden>
+    <summary>Lançar vendas e ajustar metas</summary>
+    <div class="gestao-corpo">
+      <div>
+        <h3>Lançar venda</h3>
+        <p class="ajuda">A venda aparece no painel de todos em até 1 minuto.</p>
+        <form class="form" id="form-venda" autocomplete="off">
+          <label class="campo">Data<input type="date" name="data" required></label>
+          <label class="campo">Squad<select name="squad" id="sel-squad-venda" required></select></label>
+          <label class="campo">Valor (R$)<input type="number" name="valor" min="0.01" step="0.01" inputmode="decimal" required></label>
+          <label class="campo">Cliente / observação<input type="text" name="cliente" maxlength="120"></label>
+          <button class="btn" type="submit">Lançar venda</button>
+        </form>
+        <p class="msg" id="venda-msg" hidden></p>
+      </div>
+
+      <div>
+        <h3>Vendas lançadas neste mês</h3>
+        <div class="rol"><table class="tab">
+          <thead><tr><th>Data</th><th>Squad</th><th class="n">Valor</th><th>Cliente / observação</th><th></th></tr></thead>
+          <tbody id="tb-vendas"></tbody>
+        </table></div>
+      </div>
+
+      <div>
+        <h3>Metas por squad</h3>
+        <p class="ajuda">A meta do mês é a soma das metas dos squads. Escolha um squad para mudar a meta, ou “Novo squad” para cadastrar outro.</p>
+        <form class="form" id="form-meta" autocomplete="off">
+          <label class="campo">Squad<select name="squad" id="sel-squad-meta"></select></label>
+          <label class="campo" id="campo-nome-novo" hidden>Nome do novo squad<input type="text" name="nome" maxlength="60"></label>
+          <label class="campo">Meta do mês (R$)<input type="number" name="meta" min="0" step="1" inputmode="numeric" required></label>
+          <label class="campo">Ícone<select name="icone">
+            <option value="chef">Chapéu de chef</option><option value="universidade">Capelo</option><option value="bussola">Bússola</option>
+            <option value="cubo">Cubo</option><option value="pessoas">Pessoas</option><option value="alvo">Alvo</option><option value="carrinho">Carrinho</option>
+          </select></label>
+          <button class="btn" type="submit">Salvar meta</button>
+        </form>
+        <p class="msg" id="meta-msg" hidden></p>
+        <div class="rol" style="margin-top:12px"><table class="tab">
+          <thead><tr><th>Squad</th><th class="n">Meta do mês</th><th></th></tr></thead>
+          <tbody id="tb-metas"></tbody>
+        </table></div>
+      </div>
+
+      <div>
+        <h3>Trocar senhas</h3>
+        <p class="ajuda">Deixe em branco a que não quiser mudar. Quem estiver usando a senha antiga precisará entrar de novo.</p>
+        <form class="form" id="form-senhas" autocomplete="off">
+          <label class="campo">Nova senha de visualização<input type="password" name="ver" minlength="4" autocomplete="new-password"></label>
+          <label class="campo">Nova senha de gestão<input type="password" name="gestao" minlength="6" autocomplete="new-password"></label>
+          <button class="btn" type="submit">Trocar senhas</button>
+        </form>
+        <p class="msg" id="senhas-msg" hidden></p>
+      </div>
+    </div>
+  </details>
+</div>
+
+<script>
+(function () {
+  const SB_URL = "https://dqdlnywyiiuaeqvpkuek.supabase.co";
+  const SB_KEY = "sb_publishable_I0FQ1IXsOipjv14n1EXlaQ_oZrHVd7o";
+  const CHAVE = "unifm_painel_senha";
+  const TZ = "America/Sao_Paulo";
+  const ATUALIZA_MS = 60000;
+
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+  const int = (v) => Math.round(Number(v) || 0).toLocaleString("pt-BR");
+  const pct = (v) => (Number(v) || 0).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const moeda = (v) => "R$ " + int(v);
+  const curto = (v) => v >= 1e6 ? (v / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "M" : v >= 1e3 ? Math.round(v / 1e3) + "K" : String(Math.round(v));
+  const hojeSP = () => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+
+  const ERROS = {
+    senha_incorreta: "Senha incorreta.",
+    bloqueado: "Muitas tentativas erradas. Aguarde 15 minutos e tente de novo.",
+    nao_configurado: "O painel ainda não foi configurado.",
+    ja_configurado: "As senhas já foram definidas. Entre com uma delas.",
+    senha_curta: "Senha de visualização: mínimo 4 caracteres. Senha de gestão: mínimo 6.",
+    senhas_iguais: "As duas senhas precisam ser diferentes.",
+    dados_invalidos: "Confira a data e o valor.",
+    squad_invalido: "Escolha um squad válido.",
+    nome_obrigatorio: "Informe o nome do novo squad.",
+    rede: "Sem conexão com o servidor. Tentando de novo em instantes."
+  };
+  const textoErro = (e) => ERROS[e] || "Não foi possível concluir. Tente de novo.";
+
+  async function rpc(fn, args) {
+    let r;
+    try {
+      r = await fetch(SB_URL + "/rest/v1/rpc/" + fn, {
+        method: "POST",
+        headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify(args || {})
+      });
+    } catch (e) { return { ok: false, erro: "rede" }; }
+    const j = await r.json().catch(() => null);
+    if (!r.ok) return { ok: false, erro: "servidor", detalhe: j && j.message };
+    return j;
+  }
+
+  // ---------- senha guardada ----------
+  let senha = null, nivel = null, dados = null, timer = null;
+  function lerSenha() { try { return localStorage.getItem(CHAVE) || sessionStorage.getItem(CHAVE); } catch (e) { return null; } }
+  function guardarSenha(s, lembrar) {
+    try { localStorage.removeItem(CHAVE); sessionStorage.removeItem(CHAVE); (lembrar ? localStorage : sessionStorage).setItem(CHAVE, s); } catch (e) {}
+  }
+  function esquecerSenha() { try { localStorage.removeItem(CHAVE); sessionStorage.removeItem(CHAVE); } catch (e) {} }
+
+  function mostrar(id) {
+    ["tela-carregando", "tela-config", "tela-login", "tela-painel"].forEach((t) => { $("#" + t).hidden = t !== id; });
+  }
+  function msg(el, texto, ok) { el.textContent = texto; el.className = "msg " + (ok ? "ok" : "erro"); el.hidden = !texto; }
+
+  // ---------- início ----------
+  async function iniciar() {
+    const salva = lerSenha();
+    if (salva) { senha = salva; const ok = await carregar(true); if (ok) return; }
+    const e = await rpc("res_estado");
+    if (e && e.configurado === false) { mostrar("tela-config"); return; }
+    mostrar("tela-login");
+  }
+
+  $("#form-config").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const f = ev.target, b = f.querySelector("button");
+    b.disabled = true;
+    const r = await rpc("res_configurar", { p_senha_ver: f.ver.value, p_senha_gestao: f.gestao.value });
+    b.disabled = false;
+    if (!r || !r.ok) { msg($("#config-erro"), textoErro(r && r.erro)); if (r && r.erro === "ja_configurado") mostrar("tela-login"); return; }
+    senha = f.gestao.value; guardarSenha(senha, false);
+    f.reset();
+    await carregar(true);
+  });
+
+  $("#form-login").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const f = ev.target, b = f.querySelector("button");
+    b.disabled = true;
+    senha = f.senha.value;
+    const r = await rpc("res_painel", { p_senha: senha });
+    b.disabled = false;
+    if (!r || !r.ok) { senha = null; msg($("#login-erro"), textoErro(r && r.erro)); return; }
+    guardarSenha(senha, f.lembrar.checked);
+    f.reset(); f.lembrar.checked = true; $("#login-erro").hidden = true;
+    aplicar(r);
+  });
+
+  $("#btn-sair").addEventListener("click", () => {
+    esquecerSenha(); senha = null; nivel = null; dados = null;
+    if (timer) clearInterval(timer); timer = null;
+    mostrar("tela-login");
+  });
+
+  $("#btn-tela-cheia").addEventListener("click", () => {
+    const el = document.documentElement;
+    if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  });
+
+  // Mantém a tela da TV acesa enquanto o painel estiver aberto
+  let trava = null;
+  async function manterAcesa() { try { if ("wakeLock" in navigator && document.visibilityState === "visible") trava = await navigator.wakeLock.request("screen"); } catch (e) {} }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { manterAcesa(); if (senha) carregar(false); } });
+
+  async function carregar(primeira) {
+    const r = await rpc("res_painel", { p_senha: senha });
+    if (!r || !r.ok) {
+      if (r && (r.erro === "senha_incorreta" || r.erro === "nao_configurado")) {
+        esquecerSenha(); senha = null;
+        if (timer) clearInterval(timer); timer = null;
+        if (r.erro === "nao_configurado") mostrar("tela-config"); else { mostrar("tela-login"); msg($("#login-erro"), "A senha mudou. Entre de novo."); }
+        return false;
+      }
+      $("#status-atualizacao").textContent = textoErro(r && r.erro);
+      return !primeira;
+    }
+    aplicar(r);
+    return true;
+  }
+
+  function aplicar(r) {
+    dados = r; nivel = r.nivel;
+    mostrar("tela-painel");
+    $("#gestao").hidden = nivel !== "gestao";
+    desenhar();
+    $("#status-atualizacao").textContent = "Atualizado às " + new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date());
+    if (!timer) { timer = setInterval(() => carregar(false), ATUALIZA_MS); manterAcesa(); }
+  }
+
+  // ---------- relógio ----------
+  function relogio() {
+    const agora = new Date();
+    $("#rel-dia").textContent = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, weekday: "long" }).format(agora).toUpperCase();
+    const p = Object.fromEntries(new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, day: "2-digit", month: "short", year: "numeric" }).formatToParts(agora).map((x) => [x.type, x.value]));
+    $("#rel-data").textContent = `${p.day} ${String(p.month).replace(".", "").toUpperCase()} ${p.year}`;
+    $("#rel-hora").textContent = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(agora);
+    if (dados && senha && hojeSP() !== dados.hoje) carregar(false); // virou o dia
+  }
+  relogio(); setInterval(relogio, 1000);
+
+  // ---------- cálculos ----------
+  function calcular() {
+    const hoje = dados.hoje;
+    const vendas = dados.vendas || [];
+    const squads = dados.squads || [];
+    const soma = (l) => l.reduce((t, v) => t + (Number(v.valor) || 0), 0);
+    const deHoje = vendas.filter((v) => v.data === hoje);
+    const fatHoje = soma(deHoje), fatMes = soma(vendas);
+    const metaMes = squads.reduce((t, s) => t + (Number(s.meta) || 0), 0);
+    const [ano, mes, dia] = hoje.split("-").map(Number);
+    const diasNoMes = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
+    const diasRestantes = diasNoMes - dia;
+    const falta = Math.max(metaMes - fatMes, 0);
+    const resumo = {
+      vendasHoje: deHoje.length, ticketHoje: deHoje.length ? fatHoje / deHoje.length : 0, fatHoje,
+      vendasMes: vendas.length, fatMes, metaMes, pctMeta: metaMes ? Math.round((fatMes / metaMes) * 1000) / 10 : 0,
+      falta, diasRestantes, porDia: falta / Math.max(diasRestantes, 1)
+    };
+    const porDia = new Array(diasNoMes + 1).fill(0);
+    vendas.forEach((v) => { const n = Number(String(v.data).slice(8, 10)); if (n >= 1 && n <= diasNoMes) porDia[n] += Number(v.valor) || 0; });
+    let ac = 0; const diario = [];
+    for (let n = 1; n <= diasNoMes; n++) { ac += porDia[n]; diario.push({ dia: n, realizado: n <= dia ? ac : null, meta: (metaMes * n) / diasNoMes }); }
+    const ids = new Set(squads.map((s) => s.id));
+    const linhas = squads.map((s) => ({ ...s, meta: Number(s.meta) || 0, vendasL: vendas.filter((v) => v.squad_id === s.id) }));
+    const orfas = vendas.filter((v) => !ids.has(v.squad_id));
+    if (orfas.length) linhas.push({ id: "_outros", nome: "Outros (squad removido)", icone: "alvo", meta: 0, vendasL: orfas });
+    linhas.forEach((s) => { s.vendas = s.vendasL.length; s.faturamento = soma(s.vendasL); s.pct = s.meta ? Math.round((s.faturamento / s.meta) * 1000) / 10 : 0; });
+    return { resumo, diario, linhas };
+  }
+
+  const ICONES = {
+    chef: '<path d="M7 17h10v3.5H7z"/><path d="M6.5 14.5A4 4 0 0 1 7.6 6.6a4.5 4.5 0 0 1 8.8 0 4 4 0 0 1 1.1 7.9V17h-11z"/>',
+    universidade: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3.5 2.5 8.5 2.5 12 0v-5"/><path d="M22 9v5"/>',
+    bussola: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+    cubo: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
+    pessoas: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14c2.8 0 4.5 2 4.5 5"/>',
+    alvo: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+    carrinho: '<path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>'
+  };
+  function icone(chave) {
+    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor");
+    s.setAttribute("stroke-width", "2"); s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round");
+    s.innerHTML = ICONES[chave] || ICONES.alvo; // só desenhos fixos desta lista
+    const w = document.createElement("span"); w.className = "ico"; w.append(s); return w;
+  }
+  function td(tr, texto, cls) { const c = document.createElement("td"); if (cls) c.className = cls; c.textContent = texto; tr.append(c); return c; }
+  function barra(p) { const b = document.createElement("div"); b.className = "barra"; const f = document.createElement("div"); f.style.width = Math.min(100, Math.max(0, p)) + "%"; b.append(f); return b; }
+
+  // ---------- desenho ----------
+  function desenhar() {
+    if (!dados) return;
+    const { resumo, diario, linhas } = calcular();
+    $$("[data-k]").forEach((el) => { const k = el.dataset.k; el.textContent = k === "pctMeta" ? pct(resumo[k]) : int(resumo[k]); });
+    $$('[data-barra="meta"] > div').forEach((d) => { d.style.width = Math.min(100, Math.max(0, resumo.pctMeta)) + "%"; });
+    $("#aviso-vazio").hidden = resumo.vendasMes > 0;
+
+    const tb = $("#tb-squads"); tb.replaceChildren();
+    linhas.forEach((s) => {
+      const tr = document.createElement("tr");
+      const c = document.createElement("td"); const w = document.createElement("div"); w.className = "sq";
+      const nm = document.createElement("span"); nm.textContent = s.nome; w.append(icone(s.icone), nm); c.append(w); tr.append(c);
+      td(tr, int(s.vendas), "n"); td(tr, moeda(s.faturamento), "n"); td(tr, moeda(s.meta), "n"); td(tr, pct(s.pct) + "%", "n");
+      const cb = document.createElement("td"); cb.append(barra(s.pct)); tr.append(cb);
+      tb.append(tr);
+    });
+
+    grafico(diario);
+    if (nivel === "gestao") desenharGestao();
+  }
+
+  function grafico(linhas) {
+    const el = $("#grafico");
+    el.replaceChildren();
+    if (!window.d3 || !linhas.length) return;
+    const n = linhas.length;
+    const W = Math.max(280, el.clientWidth || 600);
+    const H = Math.round(Math.max(240, Math.min(420, W * 0.58)));
+    const fim = linhas[n - 1];
+    const feitos = linhas.filter((d) => d.realizado != null);
+    const hojeRow = feitos[feitos.length - 1];
+    const maxV = Math.max(fim.meta, d3.max(feitos, (d) => d.realizado) || 0, 1) * 1.08;
+    const svg = d3.select(el).append("svg").attr("width", W).attr("height", H).attr("viewBox", `0 0 ${W} ${H}`)
+      .attr("role", "img").attr("aria-label", "Faturamento acumulado no mês, dia a dia, comparado com a meta acumulada");
+    const mt = 34, mb = 30, mr = 18;
+    const y = d3.scaleLinear().domain([0, maxV]).range([H - mb, mt]).nice();
+    const gy = svg.append("g").call(d3.axisLeft(y).ticks(Math.max(3, Math.floor(H / 60))).tickFormat(curto));
+    let ml = 0; gy.selectAll("text").each(function () { ml = Math.max(ml, this.getComputedTextLength()); });
+    ml = Math.ceil(ml) + 16;
+    gy.attr("transform", `translate(${ml},0)`);
+    gy.selectAll(".tick line").attr("x2", W - ml - mr);
+    const x = d3.scaleLinear().domain([0.5, n + 0.5]).range([ml, W - mr]);
+    let tx = [1, 5, 10, 15, 20, 25, 30].filter((t) => t <= n);
+    if (W < 420) tx = [1, 10, 20, 30].filter((t) => t <= n);
+    svg.append("g").attr("transform", `translate(0,${H - mb})`)
+      .call(d3.axisBottom(x).tickValues(tx).tickFormat((t) => String(t).padStart(2, "0")).tickSize(0).tickPadding(10));
+    const bw = Math.max(2, ((W - ml - mr) / n) * 0.62);
+    svg.append("g").selectAll("rect").data(feitos).join("rect")
+      .attr("x", (d) => x(d.dia) - bw / 2).attr("width", bw)
+      .attr("y", (d) => y(d.realizado)).attr("height", (d) => y(0) - y(d.realizado)).style("fill", "#2f7dff");
+    svg.append("path").datum(linhas).attr("d", d3.line().x((d) => x(d.dia)).y((d) => y(d.meta)))
+      .style("fill", "none").style("stroke", "#f5c400").style("stroke-width", 3);
+    svg.append("circle").attr("cx", x(fim.dia)).attr("cy", y(fim.meta)).attr("r", 6).style("fill", "#f5c400");
+    const rot = svg.append("text").attr("x", x(fim.dia)).attr("y", y(fim.meta) - 12).attr("text-anchor", "end")
+      .style("fill", "#fff").style("font-weight", 700).style("font-size", "14px").text(moeda(fim.meta));
+    const marca = svg.append("circle").attr("r", 5).style("fill", "#fff").style("stroke", "#003caa").style("stroke-width", 2);
+    const tip = document.createElement("div"); tip.className = "tip";
+    const tb = document.createElement("b"); const ts = document.createElement("span"); tip.append(tb, ts); el.append(tip);
+    function mostrarDia(d, apontado) {
+      const val = d.realizado;
+      const yy = val != null ? y(val) : y(d.meta);
+      marca.attr("cx", x(d.dia)).attr("cy", yy).style("display", val != null ? null : "none");
+      tb.textContent = val != null ? moeda(val) : "Meta " + moeda(d.meta);
+      ts.textContent = `DIA ${String(d.dia).padStart(2, "0")}` + (apontado && val != null ? ` · meta ${moeda(d.meta)}` : "");
+      const tw = tip.offsetWidth, th = tip.offsetHeight;
+      const left = Math.max(0, Math.min(W - tw, x(d.dia) - tw / 2));
+      let top = yy - th - 14; if (top < 0) top = yy + 14;
+      tip.style.left = left + "px"; tip.style.top = top + "px";
+    }
+    const padrao = hojeRow || linhas[0];
+    mostrarDia(padrao, false);
+    if (padrao === fim) rot.attr("y", y(fim.meta) - 46);
+    svg.append("rect").attr("x", ml).attr("y", mt).attr("width", W - ml - mr).attr("height", H - mt - mb).style("fill", "transparent")
+      .on("pointermove", (ev) => { const [px] = d3.pointer(ev); mostrarDia(linhas[Math.max(1, Math.min(n, Math.round(x.invert(px)))) - 1], true); })
+      .on("pointerleave", () => mostrarDia(padrao, false));
+  }
+  let rz = null;
+  window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(desenhar, 150); });
+
+  // ---------- gestão ----------
+  function desenharGestao() {
+    const squads = dados.squads || [];
+    const nomes = Object.fromEntries(squads.map((s) => [s.id, s.nome]));
+
+    const sv = $("#sel-squad-venda"), atualV = sv.value;
+    sv.replaceChildren(...squads.map((s) => new Option(s.nome, s.id)));
+    if (squads.some((s) => s.id === atualV)) sv.value = atualV;
+
+    const sm = $("#sel-squad-meta"), atualM = sm.value;
+    sm.replaceChildren(...squads.map((s) => new Option(s.nome, s.id)), new Option("+ Novo squad", "__novo"));
+    if (atualM === "__novo" || squads.some((s) => s.id === atualM)) sm.value = atualM;
+    if (!document.activeElement || !$("#form-meta").contains(document.activeElement)) preencherMeta();
+
+    const fv = $("#form-venda");
+    if (!fv.data.value) fv.data.value = dados.hoje;
+
+    const tv = $("#tb-vendas"); tv.replaceChildren();
+    const vendas = dados.vendas || [];
+    if (!vendas.length) { const tr = document.createElement("tr"); const c = td(tr, "Nenhuma venda lançada neste mês."); c.colSpan = 5; c.style.opacity = ".75"; tv.append(tr); }
+    vendas.forEach((v) => {
+      const tr = document.createElement("tr");
+      const d = String(v.data); td(tr, `${d.slice(8, 10)}/${d.slice(5, 7)}`);
+      td(tr, nomes[v.squad_id] || "Squad removido"); td(tr, moeda(v.valor), "n"); td(tr, v.cliente || "");
+      const c = document.createElement("td");
+      if (v.origem === "manual") {
+        const b = document.createElement("button"); b.type = "button"; b.className = "x"; b.textContent = "Excluir";
+        b.addEventListener("click", async () => {
+          b.disabled = true;
+          const r = await rpc("res_excluir_venda", { p_senha: senha, p_id: v.id });
+          if (!r || !r.ok) { b.disabled = false; msg($("#venda-msg"), textoErro(r && r.erro)); return; }
+          carregar(false);
+        });
+        c.append(b);
+      }
+      tr.append(c); tv.append(tr);
+    });
+
+    const tm = $("#tb-metas"); tm.replaceChildren();
+    squads.forEach((s) => {
+      const tr = document.createElement("tr");
+      const c = document.createElement("td"); const w = document.createElement("div"); w.className = "sq";
+      const nm = document.createElement("span"); nm.textContent = s.nome; w.append(icone(s.icone), nm); c.append(w); tr.append(c);
+      td(tr, moeda(s.meta), "n");
+      const cb = document.createElement("td"); const b = document.createElement("button"); b.type = "button"; b.className = "x"; b.textContent = "Remover";
+      b.addEventListener("click", async () => {
+        if (b.dataset.confirma !== "1") { b.dataset.confirma = "1"; b.textContent = "Confirmar remoção"; return; }
+        b.disabled = true;
+        const r = await rpc("res_remover_squad", { p_senha: senha, p_id: s.id });
+        if (!r || !r.ok) { b.disabled = false; msg($("#meta-msg"), textoErro(r && r.erro)); return; }
+        carregar(false);
+      });
+      cb.append(b); tr.append(cb); tm.append(tr);
+    });
+  }
+
+  function preencherMeta() {
+    const f = $("#form-meta"); const id = f.squad.value;
+    $("#campo-nome-novo").hidden = id !== "__novo";
+    const s = (dados && dados.squads || []).find((x) => x.id === id);
+    if (s) { f.meta.value = String(Math.round(Number(s.meta) || 0)); f.icone.value = s.icone || "alvo"; }
+    else if (id === "__novo") { f.meta.value = ""; f.icone.value = "alvo"; }
+  }
+  $("#sel-squad-meta").addEventListener("change", preencherMeta);
+
+  $("#form-venda").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const f = ev.target, b = f.querySelector("button");
+    const valor = Math.round(Number(String(f.valor.value).replace(",", ".")) * 100) / 100;
+    if (!f.data.value || !f.squad.value || !(valor > 0)) { msg($("#venda-msg"), "Confira a data, o squad e o valor."); return; }
+    b.disabled = true;
+    const r = await rpc("res_lancar_venda", { p_senha: senha, p_data: f.data.value, p_squad: f.squad.value, p_valor: valor, p_cliente: f.cliente.value });
+    b.disabled = false;
+    if (!r || !r.ok) { msg($("#venda-msg"), textoErro(r && r.erro)); return; }
+    f.valor.value = ""; f.cliente.value = "";
+    msg($("#venda-msg"), "Venda lançada.", true);
+    carregar(false);
+  });
+
+  $("#form-meta").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const f = ev.target, b = f.querySelector("button");
+    const novo = f.squad.value === "__novo";
+    const meta = Math.round(Number(String(f.meta.value).replace(",", ".")));
+    if (novo && !f.nome.value.trim()) { msg($("#meta-msg"), "Informe o nome do novo squad."); return; }
+    if (!(meta >= 0)) { msg($("#meta-msg"), "Informe a meta."); return; }
+    b.disabled = true;
+    const r = await rpc("res_salvar_squad", { p_senha: senha, p_id: novo ? null : f.squad.value, p_nome: novo ? f.nome.value : "", p_meta: meta, p_icone: f.icone.value });
+    b.disabled = false;
+    if (!r || !r.ok) { msg($("#meta-msg"), textoErro(r && r.erro)); return; }
+    f.nome.value = "";
+    if (novo && r.id) f.squad.value = r.id;
+    msg($("#meta-msg"), "Meta salva.", true);
+    await carregar(false);
+    if (r.id) { $("#sel-squad-meta").value = r.id; preencherMeta(); }
+  });
+
+  $("#form-senhas").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const f = ev.target, b = f.querySelector("button");
+    const nv = f.ver.value || null, ng = f.gestao.value || null;
+    if (!nv && !ng) { msg($("#senhas-msg"), "Preencha ao menos uma nova senha."); return; }
+    b.disabled = true;
+    const r = await rpc("res_trocar_senhas", { p_senha: senha, p_nova_ver: nv, p_nova_gestao: ng });
+    b.disabled = false;
+    if (!r || !r.ok) { msg($("#senhas-msg"), textoErro(r && r.erro)); return; }
+    if (ng) { senha = ng; guardarSenha(ng, !!localStorage.getItem(CHAVE)); }
+    f.reset();
+    msg($("#senhas-msg"), "Senhas trocadas.", true);
+  });
+
+  iniciar();
+})();
+</script>
+</body>
+</html>
