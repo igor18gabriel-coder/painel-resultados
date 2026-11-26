@@ -253,6 +253,21 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
         </table></div>
       </div>
 
+      <div id="bloco-contaazul">
+        <h3>Conta Azul</h3>
+        <p class="ajuda">Conecte cada empresa (cada CNPJ) com o login do ERP dela. Depois disso as vendas entram sozinhas no painel.</p>
+        <div class="rol"><table class="tab">
+          <thead><tr><th>Empresa</th><th>Situação</th><th>Última sincronização</th><th class="n">Lançamentos lidos</th><th></th></tr></thead>
+          <tbody id="tb-ca"></tbody>
+        </table></div>
+        <form class="form" id="form-ca" autocomplete="off" style="margin-top:12px">
+          <label class="campo">Nome para identificar a empresa (ex.: UNIFM – CNPJ 1)<input type="text" name="nome" maxlength="80" required></label>
+          <button class="btn" type="submit">Conectar empresa no Conta Azul</button>
+        </form>
+        <p class="ajuda" style="margin-top:8px">Para a segunda empresa, entre com o login do ERP dela. Se o mesmo login acessa as duas, confira no Conta Azul qual empresa está selecionada antes de autorizar.</p>
+        <p class="msg" id="ca-msg" hidden></p>
+      </div>
+
       <div>
         <h3>Trocar senhas</h3>
         <p class="ajuda">Deixe em branco a que não quiser mudar. Quem estiver usando a senha antiga precisará entrar de novo.</p>
@@ -649,6 +664,73 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     f.reset();
     msg($("#senhas-msg"), "Senhas trocadas.", true);
   });
+
+  // ---------- Conta Azul ----------
+  const FN_CA = SB_URL + "/functions/v1/contaazul-connect";
+  const ERROS_CA = {
+    sem_credenciais: "Ainda faltam o Client ID e o Client Secret do Conta Azul no Supabase.",
+    nome_obrigatorio: "Dê um nome para identificar a empresa.",
+    empresa_invalida: "Empresa não encontrada. Atualize a página.",
+    ok: "Empresa conectada! A primeira leitura do Conta Azul já começou e leva alguns minutos.",
+    recusado: "O Conta Azul recusou a autorização. Confira as credenciais do app e tente de novo.",
+    expirado: "A autorização demorou demais ou já foi usada. Clique em conectar de novo.",
+    incompleto: "O Conta Azul não devolveu a autorização. Tente de novo.",
+    erro: "Autorizado, mas não foi possível salvar a conexão. Tente de novo."
+  };
+  async function chamarCA(dadosCA) {
+    try {
+      const r = await fetch(FN_CA, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ senha, ...dadosCA }) });
+      return await r.json();
+    } catch (e) { return { ok: false, erro: "rede" }; }
+  }
+  const quando = (iso) => iso ? new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(iso)) : "—";
+  async function statusCA() {
+    if (nivel !== "gestao") return;
+    const r = await chamarCA({ acao: "status" });
+    const tb = $("#tb-ca"); tb.replaceChildren();
+    if (!r || !r.ok) { const tr = document.createElement("tr"); const c = td(tr, textoErro(r && r.erro)); c.colSpan = 5; tb.append(tr); return; }
+    if (!r.credenciais && $("#ca-msg").hidden) msg($("#ca-msg"), ERROS_CA.sem_credenciais);
+    if (!r.empresas.length) { const tr = document.createElement("tr"); const c = td(tr, "Nenhuma empresa conectada ainda."); c.colSpan = 5; c.style.opacity = ".75"; tb.append(tr); }
+    r.empresas.forEach((e) => {
+      const tr = document.createElement("tr");
+      td(tr, e.nome);
+      td(tr, e.ultimo_erro ? "Com erro" : e.conectado ? "Conectada" : "Aguardando autorização").title = e.ultimo_erro || "";
+      td(tr, quando(e.ultima_sync)); td(tr, int(e.receitas), "n");
+      const c = document.createElement("td"); const b = document.createElement("button"); b.type = "button"; b.className = "x";
+      b.textContent = e.conectado ? "Reconectar" : "Autorizar";
+      b.addEventListener("click", () => conectarCA({ empresa_id: e.id }, b));
+      c.append(b); tr.append(c); tb.append(tr);
+    });
+  }
+  async function conectarCA(dadosCA, botao) {
+    if (botao) botao.disabled = true;
+    const r = await chamarCA({ acao: "conectar", ...dadosCA });
+    if (botao) botao.disabled = false;
+    if (!r || !r.ok || !r.url) { msg($("#ca-msg"), ERROS_CA[r && r.erro] || textoErro(r && r.erro)); return; }
+    location.href = r.url;
+  }
+  $("#form-ca").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const nome = ev.target.nome.value.trim();
+    if (!nome) { msg($("#ca-msg"), ERROS_CA.nome_obrigatorio); return; }
+    conectarCA({ empresa_nome: nome }, ev.target.querySelector("button"));
+  });
+  $("#gestao").addEventListener("toggle", () => { if ($("#gestao").open) statusCA(); });
+  // volta do Conta Azul depois de autorizar
+  const retornoCA = new URLSearchParams(location.search).get("contaazul");
+  if (retornoCA) {
+    history.replaceState(null, "", location.pathname);
+    const esperar = setInterval(() => {
+      if (nivel === "gestao") {
+        clearInterval(esperar);
+        $("#gestao").open = true;
+        msg($("#ca-msg"), ERROS_CA[retornoCA] || "Retorno do Conta Azul: " + retornoCA, retornoCA === "ok");
+        $("#bloco-contaazul").scrollIntoView({ block: "start" });
+        statusCA(); setTimeout(statusCA, 60000);
+      }
+    }, 500);
+    setTimeout(() => clearInterval(esperar), 120000);
+  }
 
   iniciar();
 })();
