@@ -263,6 +263,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
         <form class="form" id="form-ca" autocomplete="off" style="margin-top:12px">
           <label class="campo">Nome para identificar a empresa (ex.: UNIFM – CNPJ 1)<input type="text" name="nome" maxlength="80" required></label>
           <button class="btn" type="submit">Conectar empresa no Conta Azul</button>
+          <button class="btn-sec" type="button" id="btn-ca-sync" style="min-height:44px">Sincronizar agora</button>
         </form>
         <p class="ajuda" style="margin-top:8px">Para a segunda empresa, entre com o login do ERP dela. Se o mesmo login acessa as duas, confira no Conta Azul qual empresa está selecionada antes de autorizar.</p>
         <p class="msg" id="ca-msg" hidden></p>
@@ -714,6 +715,13 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     const nome = ev.target.nome.value.trim();
     if (!nome) { msg($("#ca-msg"), ERROS_CA.nome_obrigatorio); return; }
     conectarCA({ empresa_nome: nome }, ev.target.querySelector("button"));
+  });
+  $("#btn-ca-sync").addEventListener("click", async (ev) => {
+    const b = ev.currentTarget; b.disabled = true;
+    const r = await chamarCA({ acao: "sincronizar" });
+    if (!r || !r.ok) { b.disabled = false; msg($("#ca-msg"), ERROS_CA[r && r.erro] || textoErro(r && r.erro)); return; }
+    msg($("#ca-msg"), "Lendo o Conta Azul… os números do painel atualizam em até 1 minuto.", true);
+    setTimeout(() => { b.disabled = false; statusCA(); carregar(false); }, 25000);
   });
   $("#gestao").addEventListener("toggle", () => { if ($("#gestao").open) statusCA(); });
   // volta do Conta Azul depois de autorizar
