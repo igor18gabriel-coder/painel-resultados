@@ -432,6 +432,8 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     const vendas = dados.vendas || [];
     const squads = dados.squads || [];
     const soma = (l) => l.reduce((t, v) => t + (Number(v.valor) || 0), 0);
+    // parcelas seguintes de contrato somam no faturamento, mas não contam como venda nova
+    const qtd = (l) => l.filter((v) => v.conta_venda !== false).length;
     const deHoje = vendas.filter((v) => v.data === hoje);
     const fatHoje = soma(deHoje), fatMes = soma(vendas);
     const metaMes = squads.reduce((t, s) => t + (Number(s.meta) || 0), 0);
@@ -440,8 +442,8 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     const diasRestantes = diasNoMes - dia;
     const falta = Math.max(metaMes - fatMes, 0);
     const resumo = {
-      vendasHoje: deHoje.length, ticketHoje: deHoje.length ? fatHoje / deHoje.length : 0, fatHoje,
-      vendasMes: vendas.length, fatMes, metaMes, pctMeta: metaMes ? Math.round((fatMes / metaMes) * 1000) / 10 : 0,
+      vendasHoje: qtd(deHoje), ticketHoje: qtd(deHoje) ? fatHoje / qtd(deHoje) : 0, fatHoje,
+      vendasMes: qtd(vendas), fatMes, metaMes, pctMeta: metaMes ? Math.round((fatMes / metaMes) * 1000) / 10 : 0,
       falta, diasRestantes, porDia: falta / Math.max(diasRestantes, 1)
     };
     const porDia = new Array(diasNoMes + 1).fill(0);
@@ -452,7 +454,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     const linhas = squads.map((s) => ({ ...s, meta: Number(s.meta) || 0, vendasL: vendas.filter((v) => v.squad_id === s.id) }));
     const orfas = vendas.filter((v) => !ids.has(v.squad_id));
     if (orfas.length) linhas.push({ id: "_outros", nome: "Outros (squad removido)", icone: "alvo", meta: 0, vendasL: orfas });
-    linhas.forEach((s) => { s.vendas = s.vendasL.length; s.faturamento = soma(s.vendasL); s.pct = s.meta ? Math.round((s.faturamento / s.meta) * 1000) / 10 : 0; });
+    linhas.forEach((s) => { s.vendas = qtd(s.vendasL); s.faturamento = soma(s.vendasL); s.pct = s.meta ? Math.round((s.faturamento / s.meta) * 1000) / 10 : 0; });
     return { resumo, diario, linhas };
   }
 
