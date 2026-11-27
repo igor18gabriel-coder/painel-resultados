@@ -57,6 +57,11 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
 .barra{width:100%;height:12px;border-radius:7px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);overflow:hidden;margin-top:4px}
 .barra>div{height:100%;background:var(--gold);border-radius:6px;width:0;transition:width .6s ease}
 
+.cnpjs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:clamp(8px,1cqi,14px);margin-bottom:clamp(8px,1cqi,14px)}
+.cnpj{flex-direction:row!important;justify-content:space-between!important;align-items:center!important;text-align:left!important;gap:16px!important;min-height:auto!important;border-left:6px solid var(--gold)}
+.cnpj .nome{font-size:clamp(16px,5.5cqi,26px);font-weight:800;letter-spacing:.06em}
+.cnpj .det{font-size:clamp(12px,3.6cqi,17px);color:var(--muted);margin-top:4px}
+.cnpj .val{font-size:clamp(24px,10cqi,54px)}
 .meio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(8px,1cqi,14px)}
 @container ffm (max-width:900px){.meio{grid-template-columns:minmax(0,1fr)}.vsep{display:none}}
 .painel{background:var(--card);border-radius:6px;padding:clamp(14px,1.5cqi,24px)}
@@ -169,6 +174,8 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
       <div class="val num"><span data-k="pctMeta">—</span><span class="cur">%</span></div>
       <div class="barra" data-barra="meta"><div></div></div></div>
   </section>
+
+  <section class="cnpjs" id="por-cnpj" aria-label="Faturamento por CNPJ"></section>
 
   <section class="meio">
     <div class="painel">
@@ -496,8 +503,36 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
       tb.append(tr);
     });
 
+    porCnpj();
     grafico(diario);
     if (nivel === "gestao") desenharGestao();
+  }
+
+  // Faturamento do mês por CNPJ (o total continua nos cartões de cima)
+  function porCnpj() {
+    const el = $("#por-cnpj"); el.replaceChildren();
+    const vendas = dados.vendas || [];
+    const nomes = [...(dados.empresas || [])];
+    if (vendas.some((v) => !v.empresa)) nomes.push(null);
+    const totalMes = vendas.reduce((t, v) => t + (Number(v.valor) || 0), 0);
+    nomes.forEach((nome) => {
+      const doCnpj = vendas.filter((v) => (v.empresa || null) === nome);
+      const mes = doCnpj.reduce((t, v) => t + (Number(v.valor) || 0), 0);
+      const hoje = doCnpj.filter((v) => v.data === dados.hoje).reduce((t, v) => t + (Number(v.valor) || 0), 0);
+      const qtd = doCnpj.filter((v) => v.conta_venda !== false).length;
+      const card = document.createElement("div"); card.className = "card cnpj";
+      const esq = document.createElement("div");
+      const n = document.createElement("div"); n.className = "nome"; n.textContent = nome || "LANÇAMENTOS MANUAIS";
+      const d = document.createElement("div"); d.className = "det";
+      d.textContent = `Hoje ${moeda(hoje)} · ${int(qtd)} ${qtd === 1 ? "venda" : "vendas"} no mês · ${totalMes ? pct(mes / totalMes * 100) : "0,0"}% do total`;
+      esq.append(n, d);
+      const val = document.createElement("div"); val.className = "val num";
+      const cur = document.createElement("span"); cur.className = "cur"; cur.textContent = "R$";
+      const num = document.createElement("span"); num.textContent = int(mes);
+      val.append(cur, num);
+      card.append(esq, val); el.append(card);
+    });
+    el.hidden = !nomes.length;
   }
 
   function grafico(linhas) {
