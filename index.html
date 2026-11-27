@@ -454,7 +454,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     const ids = new Set(squads.map((s) => s.id));
     const linhas = squads.map((s) => ({ ...s, meta: Number(s.meta) || 0, vendasL: vendas.filter((v) => v.squad_id === s.id) }));
     const orfas = vendas.filter((v) => !ids.has(v.squad_id));
-    if (orfas.length) linhas.push({ id: "_outros", nome: "Outros (squad removido)", icone: "alvo", meta: 0, vendasL: orfas });
+    if (orfas.length) linhas.push({ id: "_outros", nome: "Sem squad definido", icone: "alvo", meta: 0, vendasL: orfas });
     linhas.forEach((s) => { s.vendas = qtd(s.vendasL); s.faturamento = soma(s.vendasL); s.pct = s.meta ? Math.round((s.faturamento / s.meta) * 1000) / 10 : 0; });
     return { resumo, diario, linhas };
   }
@@ -581,7 +581,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     vendas.forEach((v) => {
       const tr = document.createElement("tr");
       const d = String(v.data); td(tr, `${d.slice(8, 10)}/${d.slice(5, 7)}`);
-      td(tr, nomes[v.squad_id] || "Squad removido"); td(tr, moeda(v.valor), "n");
+      td(tr, nomes[v.squad_id] || "Sem squad definido"); td(tr, moeda(v.valor), "n");
       td(tr, (v.cliente || "") + (v.origem === "contaazul" ? (v.conta_venda === false ? " · pagamento de parcela (não conta como venda)" : " · Conta Azul") : ""));
       const c = document.createElement("td");
       if (v.origem === "manual") {
