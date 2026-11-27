@@ -226,7 +226,8 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
       </div>
 
       <div>
-        <h3>Vendas lançadas neste mês</h3>
+        <h3>Vendas e recebimentos deste mês</h3>
+        <p class="ajuda">Cada compra conta como 1 venda, mesmo paga em várias parcelas. Os pagamentos seguintes só somam no faturamento.</p>
         <div class="rol"><table class="tab">
           <thead><tr><th>Data</th><th>Squad</th><th class="n">Valor</th><th>Cliente / observação</th><th></th></tr></thead>
           <tbody id="tb-vendas"></tbody>
@@ -580,7 +581,8 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     vendas.forEach((v) => {
       const tr = document.createElement("tr");
       const d = String(v.data); td(tr, `${d.slice(8, 10)}/${d.slice(5, 7)}`);
-      td(tr, nomes[v.squad_id] || "Squad removido"); td(tr, moeda(v.valor), "n"); td(tr, v.cliente || "");
+      td(tr, nomes[v.squad_id] || "Squad removido"); td(tr, moeda(v.valor), "n");
+      td(tr, (v.cliente || "") + (v.origem === "contaazul" ? (v.conta_venda === false ? " · pagamento de parcela (não conta como venda)" : " · Conta Azul") : ""));
       const c = document.createElement("td");
       if (v.origem === "manual") {
         const b = document.createElement("button"); b.type = "button"; b.className = "x"; b.textContent = "Excluir";
