@@ -198,7 +198,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
 
   <nav class="abas" id="abas" hidden>
     <button type="button" data-aba="painel" aria-selected="true">Painel</button>
-    <button type="button" data-aba="imr" aria-selected="false">IMR</button>
+    <button type="button" data-aba="imr" aria-selected="false">MRR</button>
   </nav>
 
   <div id="aba-painel">
@@ -626,7 +626,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     el.hidden = !nomes.length;
   }
 
-  // ---------- aba IMR (só gestão) ----------
+  // ---------- aba MRR (só gestão) ----------
   let abaAtual = "painel", imr = null, imrFiltro = "atrasadas", imrCarregando = false;
   const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
   const nomeMes = (ym) => { const [a, m] = ym.split("-"); return MESES[Number(m) - 1] + "/" + a; };
@@ -775,7 +775,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     const linhas = [["Vencimento", "Cliente", "Empresa", "Squad", "Venda nº", "Data da venda", "Parcela", "Valor", "Pago", "Falta", "Situação"]];
     parcelasFiltradas().forEach((p) => linhas.push([dataBR(p.vencimento), p.cliente, p.empresa, nomesSq[p.squad_id] || "Sem squad", p.venda_numero, dataBR(p.data_venda), p.parcela + "/" + p.parcelas, num(p.total), num(p.pago), num(p.nao_pago), STATUS[p.status] || p.status]));
     const blob = new Blob(["\ufeff" + linhas.map((l) => l.map(esc).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "IMR-parcelas-" + imr.hoje + ".csv"; a.click();
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "MRR-parcelas-" + imr.hoje + ".csv"; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   });
 
