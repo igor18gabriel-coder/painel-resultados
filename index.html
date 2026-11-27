@@ -116,6 +116,29 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
 .ferramentas{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .status{font-size:12px;color:var(--muted)}
 
+/* Abas (só gestão) */
+.abas{display:flex;gap:6px;margin:0 0 clamp(10px,1.4cqi,20px)}
+.abas button{font:inherit;font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--card);border:1px solid rgba(255,255,255,.25);border-radius:7px;padding:9px 20px;cursor:pointer}
+.abas button[aria-selected="true"]{background:var(--gold);color:#0b1b3f;border-color:var(--gold)}
+/* IMR */
+.imr{display:grid;gap:clamp(10px,1.2cqi,16px)}
+.imr-filtros{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end}
+.imr-filtros .campo{min-width:200px}
+.imr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:clamp(8px,1cqi,14px)}
+.imr-kpis .card{min-height:auto;padding:16px 14px}
+.imr-kpis .label{font-size:15px}
+.imr-kpis .val{font-size:clamp(24px,2.2cqi,40px)}
+.imr-kpis .sub2{font-size:13px;color:var(--muted)}
+.imr .tab td.atual{color:var(--gold);font-weight:700}
+.tab tr.atual td{background:rgba(245,196,0,.10)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.chips button{font:inherit;font-size:14px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:6px 14px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:#fff;color:#0b1b3f;font-weight:700}
+.st{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;text-transform:uppercase}
+.st.RECEBIDO{background:#1f9d55}.st.EM_ABERTO{background:#2f7dff}.st.ATRASADO{background:#d64545}.st.PERDIDO{background:#6b7280}
+.imr .rol{max-height:70vh;overflow:auto}
+.imr .tab thead th{position:sticky;top:0;background:var(--card)}
+
 /* Gestão */
 .gestao{margin-top:clamp(18px,2.4cqi,34px);background:var(--card);border-radius:6px}
 .gestao>summary{cursor:pointer;padding:14px 18px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
@@ -173,6 +196,12 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     </div>
   </header>
 
+  <nav class="abas" id="abas" hidden>
+    <button type="button" data-aba="painel" aria-selected="true">Painel</button>
+    <button type="button" data-aba="imr" aria-selected="false">IMR</button>
+  </nav>
+
+  <div id="aba-painel">
   <section class="kpis">
     <div class="card"><div class="label">Vendas novas hoje</div>
       <div class="val num"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg></span><span data-k="vendasHoje">—</span></div></div>
@@ -219,6 +248,38 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
       </div>
     </div>
   </section>
+  </div>
+
+  <div id="aba-imr" class="imr" hidden>
+    <div class="imr-filtros">
+      <label class="campo">Empresa<select id="imr-empresa"></select></label>
+      <label class="campo">Squad<select id="imr-squad"></select></label>
+      <button class="btn-sec" type="button" id="imr-csv">Baixar parcelas (CSV)</button>
+      <span class="status" id="imr-status"></span>
+    </div>
+    <div class="imr-kpis" id="imr-kpis"></div>
+    <div class="painel">
+      <h2 class="h">Por mês da venda</h2>
+      <p class="ajuda">Faturado = valor total das vendas feitas no mês. Recolhido = o que já foi pago dessas vendas, em qualquer data.</p>
+      <div class="rol"><table class="tab" id="imr-meses"></table></div>
+    </div>
+    <div class="painel">
+      <h2 class="h">Parcelas por mês de vencimento · caindo e a cair</h2>
+      <p class="ajuda">Mostra quanto vence em cada mês, o que já entrou e o que ainda falta.</p>
+      <div class="rol"><table class="tab" id="imr-venc"></table></div>
+    </div>
+    <div class="painel">
+      <h2 class="h">Parcelas</h2>
+      <div class="chips" id="imr-chips">
+        <button type="button" data-f="atrasadas" aria-pressed="true">Atrasadas</button>
+        <button type="button" data-f="mes" aria-pressed="false">Vencem este mês</button>
+        <button type="button" data-f="futuras" aria-pressed="false">A cair (próximos meses)</button>
+        <button type="button" data-f="recebidas" aria-pressed="false">Recebidas</button>
+        <button type="button" data-f="todas" aria-pressed="false">Todas</button>
+      </div>
+      <div class="rol"><table class="tab" id="imr-lista"></table></div>
+    </div>
+  </div>
 
   <footer class="rodape">
     <div class="slogan">RESULTADOS<br>VIRAM <b>REALIDADE.</b></div>
@@ -398,8 +459,9 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
   });
 
   $("#btn-sair").addEventListener("click", () => {
-    esquecerSenha(); senha = null; nivel = null; dados = null;
+    esquecerSenha(); senha = null; nivel = null; dados = null; imr = null;
     if (timer) clearInterval(timer); timer = null;
+    trocarAba("painel");
     mostrar("tela-login");
   });
 
@@ -432,7 +494,10 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
   function aplicar(r) {
     dados = r; nivel = r.nivel;
     mostrar("tela-painel");
-    $("#gestao").hidden = nivel !== "gestao";
+    $("#gestao").hidden = nivel !== "gestao" || abaAtual !== "painel";
+    $("#abas").hidden = nivel !== "gestao";
+    if (nivel !== "gestao" && abaAtual !== "painel") trocarAba("painel");
+    if (abaAtual === "imr") carregarIMR();
     desenhar();
     avisarNovidades();
     $("#status-atualizacao").textContent = "Atualizado às " + new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date());
@@ -560,6 +625,159 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     });
     el.hidden = !nomes.length;
   }
+
+  // ---------- aba IMR (só gestão) ----------
+  let abaAtual = "painel", imr = null, imrFiltro = "atrasadas", imrCarregando = false;
+  const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  const nomeMes = (ym) => { const [a, m] = ym.split("-"); return MESES[Number(m) - 1] + "/" + a; };
+  const dataBR = (d) => d ? d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4) : "";
+  const moeda2 = (v) => "R$ " + (Number(v) || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const STATUS = { RECEBIDO: "Recebida", EM_ABERTO: "Em aberto", ATRASADO: "Atrasada", PERDIDO: "Perdida" };
+
+  function trocarAba(aba) {
+    abaAtual = aba;
+    $$("#abas button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.aba === aba)));
+    $("#aba-painel").hidden = aba !== "painel";
+    $("#aba-imr").hidden = aba !== "imr";
+    $("#gestao").hidden = nivel !== "gestao" || aba !== "painel";
+    $(".fat-top").hidden = aba !== "painel";
+    if (aba === "imr") carregarIMR();
+  }
+  $$("#abas button").forEach((b) => b.addEventListener("click", () => trocarAba(b.dataset.aba)));
+
+  async function carregarIMR() {
+    if (imrCarregando || nivel !== "gestao") return;
+    imrCarregando = true;
+    const r = await rpc("res_imr", { p_senha: senha });
+    imrCarregando = false;
+    if (!r || !r.ok) { $("#imr-status").textContent = r && r.erro === "sem_permissao" ? "Só a senha de gestão vê esta aba." : textoErro(r && r.erro); return; }
+    imr = r;
+    preencherFiltros();
+    desenharIMR();
+    $("#imr-status").textContent = "Atualizado às " + new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date());
+  }
+  function preencherFiltros() {
+    const se = $("#imr-empresa"), ss = $("#imr-squad"), ve = se.value, vs = ss.value;
+    se.replaceChildren(new Option("Todas", ""), ...imr.empresas.map((n) => new Option(n, n)));
+    ss.replaceChildren(new Option("Todos", ""), ...imr.squads.map((q) => new Option(q.nome, q.id)));
+    se.value = ve; ss.value = vs;
+  }
+  $("#imr-empresa").addEventListener("change", () => desenharIMR());
+  $("#imr-squad").addEventListener("change", () => desenharIMR());
+  $$("#imr-chips button").forEach((b) => b.addEventListener("click", () => {
+    imrFiltro = b.dataset.f;
+    $$("#imr-chips button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    desenharIMR();
+  }));
+
+  function parcelasFiltradas() {
+    const e = $("#imr-empresa").value, q = $("#imr-squad").value;
+    return (imr.parcelas || []).filter((p) => (!e || p.empresa === e) && (!q || p.squad_id === q));
+  }
+  // valores de uma parcela: faturado não inclui a perdida
+  function partes(p) {
+    const st = p.status, pago = Number(p.pago) || 0, falta = Number(p.nao_pago) || 0;
+    return {
+      pago,
+      aVencer: st === "EM_ABERTO" ? falta : 0,
+      atrasado: st === "ATRASADO" ? falta : 0,
+      perdido: st === "PERDIDO" ? Math.max((Number(p.total) || 0) - pago, 0) : 0,
+      faturado: pago + (st === "EM_ABERTO" || st === "ATRASADO" ? falta : 0)
+    };
+  }
+  function tabela(el, cab, linhas, rodape) {
+    const t = $(el); t.replaceChildren();
+    const th = document.createElement("thead"), tr = document.createElement("tr");
+    cab.forEach(([txt, n]) => { const c = document.createElement("th"); c.textContent = txt; if (n) c.className = "n"; tr.append(c); });
+    th.append(tr); t.append(th);
+    const tb = document.createElement("tbody");
+    linhas.forEach((l) => { const r = document.createElement("tr"); if (l.atual) r.className = "atual"; l.c.forEach(([v, n, el2]) => { const c = td(r, el2 ? "" : v, n ? "n" : ""); if (el2) c.append(el2); }); tb.append(r); });
+    if (!linhas.length) { const r = document.createElement("tr"); const c = td(r, "Nada por aqui."); c.colSpan = cab.length; tb.append(r); }
+    t.append(tb);
+    if (rodape) { const tf = document.createElement("tfoot"), r = document.createElement("tr"); rodape.forEach(([v, n]) => td(r, v, n ? "n" : "")); tf.append(r); t.append(tf); }
+  }
+
+  function desenharIMR() {
+    if (!imr) return;
+    const ps = parcelasFiltradas();
+    const hoje = imr.hoje, mesHoje = hoje.slice(0, 7);
+    const nomesSq = Object.fromEntries(imr.squads.map((q) => [q.id, q.nome]));
+
+    // totais
+    const T = { faturado: 0, pago: 0, aVencer: 0, atrasado: 0, perdido: 0 };
+    ps.forEach((p) => { const x = partes(p); Object.keys(T).forEach((k) => { T[k] += x[k]; }); });
+    const vendas = new Set(ps.map((p) => p.empresa + "|" + p.venda_id)).size;
+    const caiEsteMes = ps.filter((p) => p.vencimento.slice(0, 7) === mesHoje);
+    const caiMes = caiEsteMes.reduce((t, p) => t + partes(p).faturado, 0);
+    const entrouMes = caiEsteMes.reduce((t, p) => t + partes(p).pago, 0);
+    const kp = $("#imr-kpis"); kp.replaceChildren();
+    [["Total faturado", T.faturado, `${int(vendas)} vendas`], ["Total recolhido", T.pago, T.faturado ? pct(T.pago / T.faturado * 100) + "% do faturado" : ""],
+     ["A cair", T.aVencer, "parcelas em aberto"], ["Atrasado", T.atrasado, "vencido e não pago"],
+     ["Caindo este mês", caiMes, `já entrou ${moeda(entrouMes)}`], ["Perdido", T.perdido, "marcado como perdido"]].forEach(([l, v, sub]) => {
+      const c = document.createElement("div"); c.className = "card" + (l === "Total faturado" ? " hi" : "");
+      const a = document.createElement("div"); a.className = "label"; a.textContent = l;
+      const b = document.createElement("div"); b.className = "val num"; b.textContent = moeda(v);
+      const d = document.createElement("div"); d.className = "sub2"; d.textContent = sub;
+      c.append(a, b, d); kp.append(c);
+    });
+
+    // por mês da venda
+    const porVenda = {};
+    ps.forEach((p) => {
+      const m = p.data_venda.slice(0, 7), x = partes(p);
+      const o = porVenda[m] || (porVenda[m] = { v: new Set(), faturado: 0, pago: 0, aVencer: 0, atrasado: 0, perdido: 0 });
+      o.v.add(p.empresa + "|" + p.venda_id); ["faturado", "pago", "aVencer", "atrasado", "perdido"].forEach((k) => { o[k] += x[k]; });
+    });
+    const mesesV = Object.keys(porVenda).sort().reverse();
+    tabela("#imr-meses", [["Mês"], ["Vendas", 1], ["Faturado", 1], ["Recolhido", 1], ["A cair", 1], ["Atrasado", 1], ["Perdido", 1], ["% recolhido", 1]],
+      mesesV.map((m) => { const o = porVenda[m]; return { atual: m === mesHoje, c: [[nomeMes(m)], [int(o.v.size), 1], [moeda(o.faturado), 1], [moeda(o.pago), 1], [moeda(o.aVencer), 1], [moeda(o.atrasado), 1], [moeda(o.perdido), 1], [(o.faturado ? pct(o.pago / o.faturado * 100) : "0,0") + "%", 1]] }; }),
+      [["TOTAL"], [int(vendas), 1], [moeda(T.faturado), 1], [moeda(T.pago), 1], [moeda(T.aVencer), 1], [moeda(T.atrasado), 1], [moeda(T.perdido), 1], [(T.faturado ? pct(T.pago / T.faturado * 100) : "0,0") + "%", 1]]);
+
+    // por mês de vencimento
+    const porVenc = {};
+    ps.forEach((p) => {
+      const m = p.vencimento.slice(0, 7), x = partes(p);
+      const o = porVenc[m] || (porVenc[m] = { n: 0, total: 0, pago: 0, aVencer: 0, atrasado: 0 });
+      o.n++; o.total += x.faturado; o.pago += x.pago; o.aVencer += x.aVencer; o.atrasado += x.atrasado;
+    });
+    const mesesC = Object.keys(porVenc).sort();
+    const tc = { n: 0, total: 0, pago: 0, aVencer: 0, atrasado: 0 };
+    mesesC.forEach((m) => Object.keys(tc).forEach((k) => { tc[k] += porVenc[m][k]; }));
+    tabela("#imr-venc", [["Vencimento"], ["Parcelas", 1], ["Total do mês", 1], ["Já entrou", 1], ["A cair", 1], ["Atrasado", 1]],
+      mesesC.map((m) => { const o = porVenc[m]; return { atual: m === mesHoje, c: [[nomeMes(m) + (m === mesHoje ? " · este mês" : m > mesHoje ? " · a cair" : "")], [int(o.n), 1], [moeda(o.total), 1], [moeda(o.pago), 1], [moeda(o.aVencer), 1], [moeda(o.atrasado), 1]] }; }),
+      [["TOTAL"], [int(tc.n), 1], [moeda(tc.total), 1], [moeda(tc.pago), 1], [moeda(tc.aVencer), 1], [moeda(tc.atrasado), 1]]);
+
+    // lista
+    const filtro = {
+      atrasadas: (p) => p.status === "ATRASADO",
+      mes: (p) => p.vencimento.slice(0, 7) === mesHoje,
+      futuras: (p) => p.vencimento.slice(0, 7) > mesHoje && p.status !== "RECEBIDO" && p.status !== "PERDIDO",
+      recebidas: (p) => p.status === "RECEBIDO",
+      todas: () => true
+    }[imrFiltro];
+    const lista = ps.filter(filtro);
+    let soma = 0;
+    tabela("#imr-lista", [["Vencimento"], ["Cliente"], ["Empresa"], ["Squad"], ["Venda"], ["Parcela"], ["Valor", 1], ["Pago", 1], ["Falta", 1], ["Situação"]],
+      lista.map((p) => {
+        const st = document.createElement("span"); st.className = "st " + p.status; st.textContent = STATUS[p.status] || p.status;
+        soma += Number(p.total) || 0;
+        return { c: [[dataBR(p.vencimento)], [p.cliente || ""], [p.empresa], [nomesSq[p.squad_id] || "Sem squad"], ["nº " + (p.venda_numero || "") + " · " + dataBR(p.data_venda)], [p.parcela + "/" + p.parcelas],
+          [moeda2(p.total), 1], [moeda2(p.pago), 1], [moeda2(p.nao_pago), 1], ["", 0, st]] };
+      }),
+      lista.length ? [[`${int(lista.length)} ${lista.length === 1 ? "parcela" : "parcelas"}`], [""], [""], [""], [""], [""], [moeda2(soma), 1], [moeda2(lista.reduce((t, p) => t + (Number(p.pago) || 0), 0)), 1], [moeda2(lista.reduce((t, p) => t + (Number(p.nao_pago) || 0), 0)), 1], [""]] : null);
+  }
+
+  $("#imr-csv").addEventListener("click", () => {
+    if (!imr) return;
+    const nomesSq = Object.fromEntries(imr.squads.map((q) => [q.id, q.nome]));
+    const num = (v) => (Number(v) || 0).toFixed(2).replace(".", ",");
+    const esc = (v) => { const t = String(v ?? ""); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    const linhas = [["Vencimento", "Cliente", "Empresa", "Squad", "Venda nº", "Data da venda", "Parcela", "Valor", "Pago", "Falta", "Situação"]];
+    parcelasFiltradas().forEach((p) => linhas.push([dataBR(p.vencimento), p.cliente, p.empresa, nomesSq[p.squad_id] || "Sem squad", p.venda_numero, dataBR(p.data_venda), p.parcela + "/" + p.parcelas, num(p.total), num(p.pago), num(p.nao_pago), STATUS[p.status] || p.status]));
+    const blob = new Blob(["\ufeff" + linhas.map((l) => l.map(esc).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "IMR-parcelas-" + imr.hoje + ".csv"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
 
   // ---------- apito e brilho quando entra venda ----------
   let audio = null, anterior = null, fimBrilho = null;
