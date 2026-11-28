@@ -283,7 +283,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
   <section class="meio">
     <div class="painel">
       <h2 class="h">Evolução do faturamento no mês</h2>
-      <div class="legenda"><span><i class="q"></i>Realizado</span><span><i class="l"></i>Meta</span></div>
+      <div class="legenda"><span><i class="q"></i>Faturado</span><span><i class="l"></i>Meta</span></div>
       <div class="grafico" id="grafico"></div>
     </div>
     <div class="lado">
@@ -590,23 +590,27 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     const [ano, mes, dia] = hoje.split("-").map(Number);
     const diasNoMes = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
     const diasRestantes = diasNoMes - dia;
-    const falta = Math.max(metaMes - fatMes, 0);
     const abertos = dados.abertos || [];
     const aberto = soma(abertos);
+    // a meta é comparada com o FATURADO (vendido no mês: recebido + a receber)
+    const fatTotal = fatMes + aberto;
+    const falta = Math.max(metaMes - fatTotal, 0);
     const resumo = {
-      vendasHoje: qtd(deHoje) + semPag.filter((x) => x.data === dados.hoje).length, fatHoje, aberto, fatTotal: fatMes + aberto,
-      vendasMes: qtd(vendas) + semPag.length, fatMes, metaMes, pctMeta: metaMes ? Math.round((fatMes / metaMes) * 1000) / 10 : 0,
+      vendasHoje: qtd(deHoje) + semPag.filter((x) => x.data === dados.hoje).length, fatHoje, aberto, fatTotal,
+      vendasMes: qtd(vendas) + semPag.length, fatMes, metaMes, pctMeta: metaMes ? Math.round((fatTotal / metaMes) * 1000) / 10 : 0,
       falta, diasRestantes, porDia: falta / Math.max(diasRestantes, 1)
     };
     const porDia = new Array(diasNoMes + 1).fill(0);
-    vendas.forEach((v) => { const n = Number(String(v.data).slice(8, 10)); if (n >= 1 && n <= diasNoMes) porDia[n] += Number(v.valor) || 0; });
+    // evolução do faturado pelo dia da venda (Conta Azul) + lançamentos manuais
+    const fatDia = dados.faturado_dia ? [...dados.faturado_dia, ...vendas.filter((v) => v.origem !== "contaazul")] : vendas;
+    fatDia.forEach((v) => { const n = Number(String(v.data).slice(8, 10)); if (n >= 1 && n <= diasNoMes) porDia[n] += Number(v.valor) || 0; });
     let ac = 0; const diario = [];
     for (let n = 1; n <= diasNoMes; n++) { ac += porDia[n]; diario.push({ dia: n, realizado: n <= dia ? ac : null, meta: (metaMes * n) / diasNoMes }); }
     const ids = new Set(squads.map((s) => s.id));
     const linhas = squads.map((s) => ({ ...s, meta: Number(s.meta) || 0, vendasL: vendas.filter((v) => v.squad_id === s.id) }));
     const orfas = vendas.filter((v) => !ids.has(v.squad_id));
     if (orfas.length || abertos.some((a) => !ids.has(a.squad_id))) linhas.push({ id: "_outros", nome: "Sem squad definido", icone: "alvo", meta: 0, vendasL: orfas });
-    linhas.forEach((s) => { s.vendas = qtd(s.vendasL) + semPag.filter((x) => (s.id === "_outros" ? !ids.has(x.squad_id) : x.squad_id === s.id)).length; s.faturamento = soma(s.vendasL); s.faturado = s.faturamento + soma(abertos.filter((a) => (s.id === "_outros" ? !ids.has(a.squad_id) : a.squad_id === s.id))); s.pct = s.meta ? Math.round((s.faturamento / s.meta) * 1000) / 10 : 0; });
+    linhas.forEach((s) => { s.vendas = qtd(s.vendasL) + semPag.filter((x) => (s.id === "_outros" ? !ids.has(x.squad_id) : x.squad_id === s.id)).length; s.faturamento = soma(s.vendasL); s.faturado = s.faturamento + soma(abertos.filter((a) => (s.id === "_outros" ? !ids.has(a.squad_id) : a.squad_id === s.id))); s.pct = s.meta ? Math.round((s.faturado / s.meta) * 1000) / 10 : 0; });
     return { resumo, diario, linhas };
   }
 
