@@ -168,6 +168,32 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
 .imr .rol{max-height:70vh;overflow:auto}
 .imr .tab thead th{position:sticky;top:0;background:var(--card)}
 
+/* MRR */
+.mrr-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1cqi,14px)}
+@container ffm (max-width:1100px){.mrr-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mrr-kpis .card{min-height:auto;padding:18px 16px;align-items:flex-start;text-align:left;justify-content:flex-start}
+.mrr-kpis .label{font-size:15px;font-weight:700;letter-spacing:.04em}
+.mrr-kpis .val{font-size:clamp(26px,2.4cqi,44px);font-weight:800}
+.mrr-kpis .s1{font-size:14px;opacity:.85}
+.mrr-kpis .card.mrr{background:var(--hi);border-left:6px solid var(--gold)}
+.mrr-kpis .card.prov{background:transparent;border:2px dashed rgba(255,255,255,.45)}
+.mrr-legenda{margin:2px 0 0}
+.mrr-graf{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:clamp(10px,2cqi,40px);align-items:end;height:240px;padding:26px 6px 0;border-bottom:1px solid rgba(255,255,255,.35)}
+.mrr-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.mrr-col .v{font-size:15px;font-weight:700;margin-bottom:6px;white-space:nowrap}
+.mrr-barra{width:min(100%,120px);display:flex;flex-direction:column-reverse;border-radius:4px 4px 0 0;overflow:hidden}
+.mrr-barra div{width:100%}
+.mrr-barra .rec{background:#2fbf71}.mrr-barra .falta{background:#5b8def}.mrr-barra .atr{background:#e05b5b}
+.mrr-barra .prov{background:repeating-linear-gradient(45deg,rgba(255,255,255,.55) 0 6px,rgba(255,255,255,.25) 6px 12px)}
+.mrr-meses{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:clamp(10px,2cqi,40px);padding:6px 6px 0;text-align:center;font-size:14px}
+.mrr-meses .atual{color:var(--gold);font-weight:700}
+.mrr-meses{margin-bottom:12px}
+.legenda .lg{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.lg.rec{background:#2fbf71}.lg.falta{background:#5b8def}.lg.atr{background:#e05b5b}.lg.prov{background:repeating-linear-gradient(45deg,rgba(255,255,255,.55) 0 4px,rgba(255,255,255,.25) 4px 8px)}
+.mrr-det>summary{cursor:pointer;margin:0}
+.mrr-det[open]>summary{margin-bottom:10px}
+.tab th.grupo{text-align:center;border-bottom:2px solid rgba(255,255,255,.35)}
+
 /* Gestão */
 .gestao{margin-top:clamp(18px,2.4cqi,34px);background:var(--card);border-radius:6px}
 .gestao>summary{cursor:pointer;padding:14px 18px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
@@ -281,33 +307,32 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
 
   <div id="aba-imr" class="imr" hidden>
     <div class="imr-filtros">
+      <label class="campo">Mês<select id="imr-mes"></select></label>
       <label class="campo">Empresa<select id="imr-empresa"></select></label>
-      <label class="campo">Squad<select id="imr-squad"></select></label>
       <button class="btn-sec" type="button" id="imr-csv">Baixar parcelas (CSV)</button>
       <span class="status" id="imr-status"></span>
     </div>
-    <div class="imr-kpis" id="imr-kpis"></div>
+
+    <div class="mrr-kpis" id="mrr-kpis"></div>
+    <p class="ajuda mrr-legenda"><b>MRR</b> = parcelas que vencem no mês e vêm de vendas fechadas em meses anteriores.
+      <b>Provisão</b> = MRR já garantido dos próximos meses, com as vendas fechadas até agora.</p>
+
     <div class="painel">
-      <h2 class="h">Por mês da venda</h2>
-      <p class="ajuda">Faturado = valor total das vendas feitas no mês. Recolhido = o que já foi pago dessas vendas, em qualquer data.</p>
-      <div class="rol"><table class="tab" id="imr-meses"></table></div>
+      <h2 class="h">MRR mês a mês <span class="sub">· realizado e provisão</span></h2>
+      <div class="mrr-graf" id="mrr-graf"></div>
+      <div class="legenda"><span><i class="lg rec"></i>Recebido</span><span><i class="lg falta"></i>A receber</span><span><i class="lg atr"></i>Atrasado</span><span><i class="lg prov"></i>Provisão</span></div>
     </div>
+
     <div class="painel">
-      <h2 class="h">MRR · parcelas por mês de vencimento (caindo e a cair)</h2>
-      <p class="ajuda">Mostra quanto vence em cada mês, o que já entrou e o que ainda falta.</p>
-      <div class="rol"><table class="tab" id="imr-venc"></table></div>
+      <h2 class="h">Por squad <span class="sub" id="mrr-sub-squad"></span></h2>
+      <div class="rol"><table class="tab" id="mrr-squads"></table></div>
     </div>
-    <div class="painel">
-      <h2 class="h">Parcelas</h2>
-      <div class="chips" id="imr-chips">
-        <button type="button" data-f="atrasadas" aria-pressed="true">Atrasadas</button>
-        <button type="button" data-f="mes" aria-pressed="false">Vencem este mês</button>
-        <button type="button" data-f="futuras" aria-pressed="false">A cair (próximos meses)</button>
-        <button type="button" data-f="recebidas" aria-pressed="false">Recebidas</button>
-        <button type="button" data-f="todas" aria-pressed="false">Todas</button>
-      </div>
+
+    <details class="painel mrr-det">
+      <summary class="h">Ver as parcelas</summary>
+      <div class="chips" id="imr-chips"></div>
       <div class="rol"><table class="tab" id="imr-lista"></table></div>
-    </div>
+    </details>
   </div>
 
   <footer class="rodape">
@@ -659,7 +684,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
   }
 
   // ---------- aba MRR (gestão e visualização) ----------
-  let abaAtual = "painel", imr = null, imrFiltro = "atrasadas", imrCarregando = false;
+  let abaAtual = "painel", imr = null, imrFiltro = "mrr", imrCarregando = false;
   const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
   const nomeMes = (ym) => { const [a, m] = ym.split("-"); return MESES[Number(m) - 1] + "/" + a; };
   const dataBR = (d) => d ? d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4) : "";
@@ -689,115 +714,145 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     desenharIMR();
     $("#imr-status").textContent = "Atualizado às " + new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date());
   }
+  const ym = (d) => String(d || "").slice(0, 7);
+  const somaMes = (m, n) => { const [a, b] = m.split("-").map(Number); const d = new Date(Date.UTC(a, b - 1 + n, 1)); return d.toISOString().slice(0, 7); };
+  const nomeMesLongo = (m) => ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"][Number(m.slice(5, 7)) - 1];
+  const ABERTO = (st) => st === "EM_ABERTO" || st === "ATRASADO";
+  // valor que a parcela vale no faturamento/MRR (perdida não conta)
+  const valorP = (p) => (Number(p.pago) || 0) + (ABERTO(p.status) ? Number(p.nao_pago) || 0 : 0);
+
   function preencherFiltros() {
-    const se = $("#imr-empresa"), ss = $("#imr-squad"), ve = se.value, vs = ss.value;
+    const se = $("#imr-empresa"), sm = $("#imr-mes"), ve = se.value, vm = sm.value;
     se.replaceChildren(new Option("Todas", ""), ...imr.empresas.map((n) => new Option(n, n)));
-    ss.replaceChildren(new Option("Todos", ""), ...imr.squads.map((q) => new Option(q.nome, q.id)));
-    se.value = ve; ss.value = vs;
+    se.value = ve;
+    const atual = ym(imr.hoje);
+    const primeiro = (imr.parcelas || []).reduce((m, p) => (ym(p.data_venda) < m ? ym(p.data_venda) : m), atual);
+    const meses = []; for (let m = atual; m >= primeiro; m = somaMes(m, -1)) meses.push(m);
+    sm.replaceChildren(...meses.map((m) => new Option(nomeMes(m) + (m === atual ? " (atual)" : ""), m)));
+    sm.value = meses.includes(vm) ? vm : atual;
   }
   $("#imr-empresa").addEventListener("change", () => desenharIMR());
-  $("#imr-squad").addEventListener("change", () => desenharIMR());
-  $$("#imr-chips button").forEach((b) => b.addEventListener("click", () => {
-    imrFiltro = b.dataset.f;
-    $$("#imr-chips button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    desenharIMR();
-  }));
+  $("#imr-mes").addEventListener("change", () => desenharIMR());
 
   function parcelasFiltradas() {
-    const e = $("#imr-empresa").value, q = $("#imr-squad").value;
-    return (imr.parcelas || []).filter((p) => (!e || p.empresa === e) && (!q || p.squad_id === q));
+    const e = $("#imr-empresa").value;
+    return (imr.parcelas || []).filter((p) => !e || p.empresa === e);
   }
-  // valores de uma parcela: faturado não inclui a perdida
-  function partes(p) {
-    const st = p.status, pago = Number(p.pago) || 0, falta = Number(p.nao_pago) || 0;
-    return {
-      pago,
-      aVencer: st === "EM_ABERTO" ? falta : 0,
-      atrasado: st === "ATRASADO" ? falta : 0,
-      perdido: st === "PERDIDO" ? Math.max((Number(p.total) || 0) - pago, 0) : 0,
-      faturado: pago + (st === "EM_ABERTO" || st === "ATRASADO" ? falta : 0)
-    };
-  }
-  function tabela(el, cab, linhas, rodape) {
+  function tabela(el, cab, linhas, rodape, cabGrupo) {
     const t = $(el); t.replaceChildren();
-    const th = document.createElement("thead"), tr = document.createElement("tr");
+    const th = document.createElement("thead");
+    if (cabGrupo) { const g = document.createElement("tr"); cabGrupo.forEach(([txt, span]) => { const c = document.createElement("th"); c.textContent = txt; c.colSpan = span; if (txt) c.className = "grupo"; g.append(c); }); th.append(g); }
+    const tr = document.createElement("tr");
     cab.forEach(([txt, n]) => { const c = document.createElement("th"); c.textContent = txt; if (n) c.className = "n"; tr.append(c); });
     th.append(tr); t.append(th);
     const tb = document.createElement("tbody");
-    linhas.forEach((l) => { const r = document.createElement("tr"); if (l.atual) r.className = "atual"; l.c.forEach(([v, n, el2]) => { const c = td(r, el2 ? "" : v, n ? "n" : ""); if (el2) c.append(el2); }); tb.append(r); });
+    linhas.forEach((l) => { const r = document.createElement("tr"); l.c.forEach(([v, n, el2]) => { const c = td(r, el2 ? "" : v, n ? "n" : ""); if (el2) c.append(el2); }); tb.append(r); });
     if (!linhas.length) { const r = document.createElement("tr"); const c = td(r, "Nada por aqui."); c.colSpan = cab.length; tb.append(r); }
     t.append(tb);
     if (rodape) { const tf = document.createElement("tfoot"), r = document.createElement("tr"); rodape.forEach(([v, n]) => td(r, v, n ? "n" : "")); tf.append(r); t.append(tf); }
   }
 
+  // números de um conjunto de parcelas para o mês M
+  function calcMRR(ps, M) {
+    const vendasM = ps.filter((p) => ym(p.data_venda) === M);
+    const mrrDe = (X) => ps.filter((p) => ym(p.vencimento) === X && ym(p.data_venda) < X && ym(p.data_venda) <= M);
+    const soma = (l, f) => l.reduce((t, p) => t + f(p), 0);
+    const r = {
+      vendas: new Set(vendasM.map((p) => p.empresa + "|" + p.venda_id)).size,
+      fat: soma(vendasM, valorP), rec: soma(vendasM, (p) => Number(p.pago) || 0)
+    };
+    const m = mrrDe(M);
+    r.mrr = soma(m, valorP); r.mrrRec = soma(m, (p) => Number(p.pago) || 0);
+    r.mrrAtr = soma(m, (p) => (p.status === "ATRASADO" ? Number(p.nao_pago) || 0 : 0));
+    r.mrrFalta = Math.max(r.mrr - r.mrrRec - r.mrrAtr, 0);
+    r.prov1 = soma(mrrDe(somaMes(M, 1)), valorP);
+    r.prov2 = soma(mrrDe(somaMes(M, 2)), valorP);
+    r.listas = { vendas: vendasM, mrr: m, prov1: mrrDe(somaMes(M, 1)), prov2: mrrDe(somaMes(M, 2)) };
+    return r;
+  }
+
+  function cartao(rotulo, valor, sub, classe) {
+    const c = document.createElement("div"); c.className = "card" + (classe ? " " + classe : "");
+    const a = document.createElement("div"); a.className = "label"; a.textContent = rotulo;
+    const b = document.createElement("div"); b.className = "val num"; b.textContent = moeda(valor);
+    const d = document.createElement("div"); d.className = "s1"; d.textContent = sub;
+    c.append(a, b, d); return c;
+  }
+
   function desenharIMR() {
     if (!imr) return;
     const ps = parcelasFiltradas();
-    const hoje = imr.hoje, mesHoje = hoje.slice(0, 7);
+    const M = $("#imr-mes").value || ym(imr.hoje), atual = ym(imr.hoje);
+    const M1 = somaMes(M, 1), M2 = somaMes(M, 2);
+    const R = calcMRR(ps, M);
+
+    // cartões
+    const k = $("#mrr-kpis"); k.replaceChildren(
+      cartao("Faturamento do mês", R.fat, `${int(R.vendas)} ${R.vendas === 1 ? "venda fechada" : "vendas fechadas"} em ${nomeMesLongo(M)}`),
+      cartao("Recolhido do mês", R.rec, `${R.fat ? pct(R.rec / R.fat * 100) : "0,0"}% do faturado · a receber ${moeda(R.fat - R.rec)}`),
+      cartao("MRR do mês", R.mrr, `recebido ${moeda(R.mrrRec)} · falta ${moeda(R.mrrFalta + R.mrrAtr)}`, "mrr"),
+      cartao("Provisão MRR · " + nomeMes(M1), R.prov1, "parcelas já contratadas", "prov"),
+      cartao("Provisão MRR · " + nomeMes(M2), R.prov2, "parcelas já contratadas", "prov"));
+
+    // gráfico: 3 meses antes até 2 depois
+    const meses = [-3, -2, -1, 0, 1, 2].map((n) => somaMes(M, n));
+    const cols = meses.map((X) => {
+      const l = ps.filter((p) => ym(p.vencimento) === X && ym(p.data_venda) < X && ym(p.data_venda) <= M);
+      const tot = l.reduce((t, p) => t + valorP(p), 0);
+      const rec = l.reduce((t, p) => t + (Number(p.pago) || 0), 0);
+      const atr = l.reduce((t, p) => t + (p.status === "ATRASADO" ? Number(p.nao_pago) || 0 : 0), 0);
+      const futuro = X > M || X > atual;
+      return { X, tot, rec: futuro ? 0 : rec, atr: futuro ? 0 : atr, falta: futuro ? 0 : Math.max(tot - rec - atr, 0), prov: futuro ? tot : 0 };
+    });
+    const max = Math.max(1, ...cols.map((c) => c.tot));
+    const g = $("#mrr-graf"); g.replaceChildren();
+    cols.forEach((c) => {
+      const col = document.createElement("div"); col.className = "mrr-col";
+      const v = document.createElement("div"); v.className = "v num"; v.textContent = moeda(c.tot);
+      const b = document.createElement("div"); b.className = "mrr-barra"; b.style.height = Math.max(2, c.tot / max * 180) + "px";
+      [["rec", c.rec], ["falta", c.falta], ["atr", c.atr], ["prov", c.prov]].forEach(([cl, val]) => {
+        if (val > 0) { const d = document.createElement("div"); d.className = cl; d.style.height = (val / (c.tot || 1) * 100) + "%"; b.append(d); }
+      });
+      col.append(v, b); g.append(col);
+    });
+    let rot = g.nextElementSibling;
+    if (!rot || !rot.classList.contains("mrr-meses")) { rot = document.createElement("div"); rot.className = "mrr-meses"; g.after(rot); }
+    rot.replaceChildren(...cols.map((c) => { const d = document.createElement("div"); d.textContent = nomeMes(c.X) + (c.X === M ? " ●" : c.X > M ? " (provisão)" : ""); if (c.X === M) d.className = "atual"; return d; }));
+
+    // por squad
+    $("#mrr-sub-squad").textContent = "· " + nomeMesLongo(M) + " de " + M.slice(0, 4);
+    const ids = new Set(imr.squads.map((q) => q.id));
+    const grupos = imr.squads.map((q) => ({ nome: q.nome, ps: ps.filter((p) => p.squad_id === q.id) }));
+    const outros = ps.filter((p) => !ids.has(p.squad_id));
+    if (outros.length) grupos.push({ nome: "Sem squad definido", ps: outros });
+    const T = { vendas: 0, fat: 0, rec: 0, mrr: 0, mrrRec: 0, prov1: 0, prov2: 0 };
+    const linhas = grupos.map((gr) => {
+      const r = calcMRR(gr.ps, M);
+      Object.keys(T).forEach((x) => { T[x] += r[x]; });
+      return { c: [[gr.nome], [int(r.vendas), 1], [moeda(r.fat), 1], [moeda(r.rec), 1], [moeda(r.mrr), 1], [moeda(r.mrrRec), 1], [moeda(r.prov1), 1], [moeda(r.prov2), 1]] };
+    });
+    tabela("#mrr-squads",
+      [["Squad"], ["Vendas", 1], ["Faturamento", 1], ["Recolhido", 1], ["MRR", 1], ["MRR recebido", 1], [nomeMes(M1), 1], [nomeMes(M2), 1]],
+      linhas,
+      [["TOTAL"], [int(T.vendas), 1], [moeda(T.fat), 1], [moeda(T.rec), 1], [moeda(T.mrr), 1], [moeda(T.mrrRec), 1], [moeda(T.prov1), 1], [moeda(T.prov2), 1]],
+      [["", 1], ["Vendas do mês", 3], ["MRR do mês", 2], ["Provisão de MRR", 2]]);
+
+    // parcelas
+    const opcoes = [["mrr", "MRR de " + nomeMes(M)], ["prov1", "Provisão " + nomeMes(M1)], ["prov2", "Provisão " + nomeMes(M2)], ["vendas", "Vendas de " + nomeMes(M)]];
+    if (!opcoes.some(([f]) => f === imrFiltro)) imrFiltro = "mrr";
+    const ch = $("#imr-chips"); ch.replaceChildren(...opcoes.map(([f, t]) => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.setAttribute("aria-pressed", String(f === imrFiltro));
+      b.addEventListener("click", () => { imrFiltro = f; desenharIMR(); }); return b;
+    }));
     const nomesSq = Object.fromEntries(imr.squads.map((q) => [q.id, q.nome]));
-
-    // totais
-    const T = { faturado: 0, pago: 0, aVencer: 0, atrasado: 0, perdido: 0 };
-    ps.forEach((p) => { const x = partes(p); Object.keys(T).forEach((k) => { T[k] += x[k]; }); });
-    const vendas = new Set(ps.map((p) => p.empresa + "|" + p.venda_id)).size;
-    const caiEsteMes = ps.filter((p) => p.vencimento.slice(0, 7) === mesHoje);
-    const caiMes = caiEsteMes.reduce((t, p) => t + partes(p).faturado, 0);
-    const entrouMes = caiEsteMes.reduce((t, p) => t + partes(p).pago, 0);
-    const kp = $("#imr-kpis"); kp.replaceChildren();
-    [["Total faturado", T.faturado, `${int(vendas)} vendas`], ["Total recolhido", T.pago, T.faturado ? pct(T.pago / T.faturado * 100) + "% do faturado" : ""],
-     ["A cair", T.aVencer, "parcelas em aberto"], ["Atrasado", T.atrasado, "vencido e não pago"],
-     ["Caindo este mês", caiMes, `já entrou ${moeda(entrouMes)}`], ["Perdido", T.perdido, "marcado como perdido"]].forEach(([l, v, sub]) => {
-      const c = document.createElement("div"); c.className = "card" + (l === "Total faturado" ? " hi" : "");
-      const a = document.createElement("div"); a.className = "label"; a.textContent = l;
-      const b = document.createElement("div"); b.className = "val num"; b.textContent = moeda(v);
-      const d = document.createElement("div"); d.className = "sub2"; d.textContent = sub;
-      c.append(a, b, d); kp.append(c);
-    });
-
-    // por mês da venda
-    const porVenda = {};
-    ps.forEach((p) => {
-      const m = p.data_venda.slice(0, 7), x = partes(p);
-      const o = porVenda[m] || (porVenda[m] = { v: new Set(), faturado: 0, pago: 0, aVencer: 0, atrasado: 0, perdido: 0 });
-      o.v.add(p.empresa + "|" + p.venda_id); ["faturado", "pago", "aVencer", "atrasado", "perdido"].forEach((k) => { o[k] += x[k]; });
-    });
-    const mesesV = Object.keys(porVenda).sort().reverse();
-    tabela("#imr-meses", [["Mês"], ["Vendas", 1], ["Faturado", 1], ["Recolhido", 1], ["A cair", 1], ["Atrasado", 1], ["Perdido", 1], ["% recolhido", 1]],
-      mesesV.map((m) => { const o = porVenda[m]; return { atual: m === mesHoje, c: [[nomeMes(m)], [int(o.v.size), 1], [moeda(o.faturado), 1], [moeda(o.pago), 1], [moeda(o.aVencer), 1], [moeda(o.atrasado), 1], [moeda(o.perdido), 1], [(o.faturado ? pct(o.pago / o.faturado * 100) : "0,0") + "%", 1]] }; }),
-      [["TOTAL"], [int(vendas), 1], [moeda(T.faturado), 1], [moeda(T.pago), 1], [moeda(T.aVencer), 1], [moeda(T.atrasado), 1], [moeda(T.perdido), 1], [(T.faturado ? pct(T.pago / T.faturado * 100) : "0,0") + "%", 1]]);
-
-    // por mês de vencimento
-    const porVenc = {};
-    ps.forEach((p) => {
-      const m = p.vencimento.slice(0, 7), x = partes(p);
-      const o = porVenc[m] || (porVenc[m] = { n: 0, total: 0, pago: 0, aVencer: 0, atrasado: 0 });
-      o.n++; o.total += x.faturado; o.pago += x.pago; o.aVencer += x.aVencer; o.atrasado += x.atrasado;
-    });
-    const mesesC = Object.keys(porVenc).sort();
-    const tc = { n: 0, total: 0, pago: 0, aVencer: 0, atrasado: 0 };
-    mesesC.forEach((m) => Object.keys(tc).forEach((k) => { tc[k] += porVenc[m][k]; }));
-    tabela("#imr-venc", [["Vencimento"], ["Parcelas", 1], ["Total do mês", 1], ["Já entrou", 1], ["A cair", 1], ["Atrasado", 1]],
-      mesesC.map((m) => { const o = porVenc[m]; return { atual: m === mesHoje, c: [[nomeMes(m) + (m === mesHoje ? " · este mês" : m > mesHoje ? " · a cair" : "")], [int(o.n), 1], [moeda(o.total), 1], [moeda(o.pago), 1], [moeda(o.aVencer), 1], [moeda(o.atrasado), 1]] }; }),
-      [["TOTAL"], [int(tc.n), 1], [moeda(tc.total), 1], [moeda(tc.pago), 1], [moeda(tc.aVencer), 1], [moeda(tc.atrasado), 1]]);
-
-    // lista
-    const filtro = {
-      atrasadas: (p) => p.status === "ATRASADO",
-      mes: (p) => p.vencimento.slice(0, 7) === mesHoje,
-      futuras: (p) => p.vencimento.slice(0, 7) > mesHoje && p.status !== "RECEBIDO" && p.status !== "PERDIDO",
-      recebidas: (p) => p.status === "RECEBIDO",
-      todas: () => true
-    }[imrFiltro];
-    const lista = ps.filter(filtro);
-    let soma = 0;
-    tabela("#imr-lista", [["Vencimento"], ["Cliente"], ["Empresa"], ["Squad"], ["Venda"], ["Parcela"], ["Valor", 1], ["Pago", 1], ["Falta", 1], ["Situação"]],
+    const lista = R.listas[imrFiltro].slice().sort((a, b) => (a.vencimento < b.vencimento ? -1 : a.vencimento > b.vencimento ? 1 : 0));
+    tabela("#imr-lista", [["Vencimento"], ["Cliente"], ["Empresa"], ["Squad"], ["Venda"], ["Parcela"], ["Valor", 1], ["Pago", 1], ["Situação"]],
       lista.map((p) => {
         const st = document.createElement("span"); st.className = "st " + p.status; st.textContent = STATUS[p.status] || p.status;
-        soma += Number(p.total) || 0;
-        return { c: [[dataBR(p.vencimento)], [p.cliente || ""], [p.empresa], [nomesSq[p.squad_id] || "Sem squad"], ["nº " + (p.venda_numero || "") + " · " + dataBR(p.data_venda)], [p.parcela + "/" + p.parcelas],
-          [moeda2(p.total), 1], [moeda2(p.pago), 1], [moeda2(p.nao_pago), 1], ["", 0, st]] };
+        return { c: [[dataBR(p.vencimento)], [p.cliente || ""], [p.empresa], [nomesSq[p.squad_id] || "Sem squad"], ["fechada em " + nomeMes(ym(p.data_venda))], [p.parcela + "/" + p.parcelas],
+          [moeda2(valorP(p)), 1], [moeda2(p.pago), 1], ["", 0, st]] };
       }),
-      lista.length ? [[`${int(lista.length)} ${lista.length === 1 ? "parcela" : "parcelas"}`], [""], [""], [""], [""], [""], [moeda2(soma), 1], [moeda2(lista.reduce((t, p) => t + (Number(p.pago) || 0), 0)), 1], [moeda2(lista.reduce((t, p) => t + (Number(p.nao_pago) || 0), 0)), 1], [""]] : null);
+      lista.length ? [[`${int(lista.length)} ${lista.length === 1 ? "parcela" : "parcelas"}`], [""], [""], [""], [""], [""], [moeda2(lista.reduce((t, p) => t + valorP(p), 0)), 1], [moeda2(lista.reduce((t, p) => t + (Number(p.pago) || 0), 0)), 1], [""]] : null);
   }
 
   $("#imr-csv").addEventListener("click", () => {
@@ -805,9 +860,9 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     const nomesSq = Object.fromEntries(imr.squads.map((q) => [q.id, q.nome]));
     const num = (v) => (Number(v) || 0).toFixed(2).replace(".", ",");
     const esc = (v) => { const t = String(v ?? ""); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-    const linhas = [["Vencimento", "Cliente", "Empresa", "Squad", "Venda nº", "Data da venda", "Parcela", "Valor", "Pago", "Falta", "Situação"]];
-    parcelasFiltradas().forEach((p) => linhas.push([dataBR(p.vencimento), p.cliente, p.empresa, nomesSq[p.squad_id] || "Sem squad", p.venda_numero, dataBR(p.data_venda), p.parcela + "/" + p.parcelas, num(p.total), num(p.pago), num(p.nao_pago), STATUS[p.status] || p.status]));
-    const blob = new Blob(["\ufeff" + linhas.map((l) => l.map(esc).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const linhas = [["Vencimento", "Mês do vencimento", "Cliente", "Empresa", "Squad", "Venda nº", "Mês da venda", "Parcela", "Valor", "Pago", "Falta", "Situação"]];
+    parcelasFiltradas().forEach((p) => linhas.push([dataBR(p.vencimento), ym(p.vencimento), p.cliente, p.empresa, nomesSq[p.squad_id] || "Sem squad", p.venda_numero, ym(p.data_venda), p.parcela + "/" + p.parcelas, num(valorP(p)), num(p.pago), num(ABERTO(p.status) ? p.nao_pago : 0), STATUS[p.status] || p.status]));
+    const blob = new Blob(["﻿" + linhas.map((l) => l.map(esc).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "MRR-parcelas-" + imr.hoje + ".csv"; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   });
