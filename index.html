@@ -495,8 +495,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     dados = r; nivel = r.nivel;
     mostrar("tela-painel");
     $("#gestao").hidden = nivel !== "gestao" || abaAtual !== "painel";
-    $("#abas").hidden = nivel !== "gestao";
-    if (nivel !== "gestao" && abaAtual !== "painel") trocarAba("painel");
+    $("#abas").hidden = !nivel;
     if (abaAtual === "imr") carregarIMR();
     desenhar();
     avisarNovidades();
@@ -626,7 +625,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     el.hidden = !nomes.length;
   }
 
-  // ---------- aba MRR (só gestão) ----------
+  // ---------- aba MRR (gestão e visualização) ----------
   let abaAtual = "painel", imr = null, imrFiltro = "atrasadas", imrCarregando = false;
   const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
   const nomeMes = (ym) => { const [a, m] = ym.split("-"); return MESES[Number(m) - 1] + "/" + a; };
@@ -646,11 +645,11 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
   $$("#abas button").forEach((b) => b.addEventListener("click", () => trocarAba(b.dataset.aba)));
 
   async function carregarIMR() {
-    if (imrCarregando || nivel !== "gestao") return;
+    if (imrCarregando || !nivel) return;
     imrCarregando = true;
     const r = await rpc("res_imr", { p_senha: senha });
     imrCarregando = false;
-    if (!r || !r.ok) { $("#imr-status").textContent = r && r.erro === "sem_permissao" ? "Só a senha de gestão vê esta aba." : textoErro(r && r.erro); return; }
+    if (!r || !r.ok) { $("#imr-status").textContent = r && r.erro === "sem_permissao" ? "Sem acesso a esta aba." : textoErro(r && r.erro); return; }
     imr = r;
     preencherFiltros();
     desenharIMR();
