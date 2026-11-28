@@ -249,7 +249,12 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     </nav>
     <div class="spacer"></div>
     <div class="clock"><div class="dia" id="rel-dia">—</div><div class="data" id="rel-data">—</div><div class="hora num" id="rel-hora">—</div></div>
-    <div class="fat-top">
+    <div class="fat-top" id="mrr-top" hidden>
+      <div class="label">TOTAL RECEBIDO NO MÊS</div>
+      <div class="val num"><span class="cur">R$</span><span id="mrr-top-total">—</span></div>
+      <div class="det">Recolhido das vendas <b>R$ <span id="mrr-top-rec">—</span></b> · MRR recebido <b>R$ <span id="mrr-top-mrr">—</span></b></div>
+    </div>
+    <div class="fat-top" id="fat-top-painel">
       <div class="label">TOTAL FATURADO NO MÊS</div>
       <div class="val num"><span class="cur">R$</span><span data-k="fatTotal">—</span></div>
       <div class="det">Recolhido <b>R$ <span data-k="fatMes">—</span></b> · A receber <b>R$ <span data-k="aberto">—</span></b></div>
@@ -314,7 +319,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     </div>
 
     <div class="mrr-kpis" id="mrr-kpis"></div>
-    <p class="ajuda mrr-legenda"><b>MRR</b> = parcelas que vencem no mês e vêm de vendas fechadas em meses anteriores.
+    <p class="ajuda mrr-legenda"><b>Total recebido</b> = recolhido das vendas do mês + MRR recebido. <b>MRR</b> = parcelas que vencem no mês e vêm de vendas fechadas em meses anteriores.
       <b>Provisão</b> = MRR já garantido dos próximos meses, com as vendas fechadas até agora.</p>
 
     <div class="painel">
@@ -697,7 +702,8 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     $("#aba-painel").hidden = aba !== "painel";
     $("#aba-imr").hidden = aba !== "imr";
     $("#gestao").hidden = nivel !== "gestao" || aba !== "painel";
-    $(".fat-top").hidden = aba !== "painel";
+    $("#fat-top-painel").hidden = aba !== "painel";
+    $("#mrr-top").hidden = aba !== "imr";
     if (aba === "imr") carregarIMR();
     if (aba === "painel" && dados) desenhar(); else encaixar();
   }
@@ -787,10 +793,14 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     const R = calcMRR(ps, M);
 
     // cartões
+    const falta = R.mrrFalta + R.mrrAtr;
+    $("#mrr-top-total").textContent = int(R.rec + R.mrrRec);
+    $("#mrr-top-rec").textContent = int(R.rec);
+    $("#mrr-top-mrr").textContent = int(R.mrrRec);
     const k = $("#mrr-kpis"); k.replaceChildren(
-      cartao("Faturamento do mês", R.fat, `${int(R.vendas)} ${R.vendas === 1 ? "venda fechada" : "vendas fechadas"} em ${nomeMesLongo(M)}`),
-      cartao("Recolhido do mês", R.rec, `${R.fat ? pct(R.rec / R.fat * 100) : "0,0"}% do faturado · a receber ${moeda(R.fat - R.rec)}`),
-      cartao("MRR do mês", R.mrr, `recebido ${moeda(R.mrrRec)} · falta ${moeda(R.mrrFalta + R.mrrAtr)}`, "mrr"),
+      cartao("MRR total do mês", R.mrr, "parcelas de vendas anteriores que vencem em " + nomeMesLongo(M), "mrr"),
+      cartao("MRR recebido", R.mrrRec, `${R.mrr ? pct(R.mrrRec / R.mrr * 100) : "0,0"}% do MRR do mês`),
+      cartao("Falta de MRR", falta, R.mrrAtr ? `${moeda(R.mrrAtr)} atrasado · ${moeda(R.mrrFalta)} a vencer` : "nada atrasado"),
       cartao("Provisão MRR · " + nomeMes(M1), R.prov1, "parcelas já contratadas", "prov"),
       cartao("Provisão MRR · " + nomeMes(M2), R.prov2, "parcelas já contratadas", "prov"));
 
@@ -825,17 +835,17 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     const grupos = imr.squads.map((q) => ({ nome: q.nome, ps: ps.filter((p) => p.squad_id === q.id) }));
     const outros = ps.filter((p) => !ids.has(p.squad_id));
     if (outros.length) grupos.push({ nome: "Sem squad definido", ps: outros });
-    const T = { vendas: 0, fat: 0, rec: 0, mrr: 0, mrrRec: 0, prov1: 0, prov2: 0 };
+    const T = { rec: 0, mrrRec: 0, mrr: 0, falta: 0, prov1: 0, prov2: 0 };
     const linhas = grupos.map((gr) => {
-      const r = calcMRR(gr.ps, M);
+      const r = calcMRR(gr.ps, M); r.falta = r.mrrFalta + r.mrrAtr;
       Object.keys(T).forEach((x) => { T[x] += r[x]; });
-      return { c: [[gr.nome], [int(r.vendas), 1], [moeda(r.fat), 1], [moeda(r.rec), 1], [moeda(r.mrr), 1], [moeda(r.mrrRec), 1], [moeda(r.prov1), 1], [moeda(r.prov2), 1]] };
+      return { c: [[gr.nome], [moeda(r.rec), 1], [moeda(r.mrrRec), 1], [moeda(r.rec + r.mrrRec), 1], [moeda(r.mrr), 1], [moeda(r.falta), 1], [moeda(r.prov1), 1], [moeda(r.prov2), 1]] };
     });
     tabela("#mrr-squads",
-      [["Squad"], ["Vendas", 1], ["Faturamento", 1], ["Recolhido", 1], ["MRR", 1], ["MRR recebido", 1], [nomeMes(M1), 1], [nomeMes(M2), 1]],
+      [["Squad"], ["Recolhido", 1], ["MRR recebido", 1], ["Total recebido", 1], ["MRR total", 1], ["Falta", 1], [nomeMes(M1), 1], [nomeMes(M2), 1]],
       linhas,
-      [["TOTAL"], [int(T.vendas), 1], [moeda(T.fat), 1], [moeda(T.rec), 1], [moeda(T.mrr), 1], [moeda(T.mrrRec), 1], [moeda(T.prov1), 1], [moeda(T.prov2), 1]],
-      [["", 1], ["Vendas do mês", 3], ["MRR do mês", 2], ["Provisão de MRR", 2]]);
+      [["TOTAL"], [moeda(T.rec), 1], [moeda(T.mrrRec), 1], [moeda(T.rec + T.mrrRec), 1], [moeda(T.mrr), 1], [moeda(T.falta), 1], [moeda(T.prov1), 1], [moeda(T.prov2), 1]],
+      [["", 1], ["Recebido no mês", 3], ["MRR do mês", 2], ["Provisão de MRR", 2]]);
 
     // parcelas
     const opcoes = [["mrr", "MRR de " + nomeMes(M)], ["prov1", "Provisão " + nomeMes(M1)], ["prov2", "Provisão " + nomeMes(M2)], ["vendas", "Vendas de " + nomeMes(M)]];
