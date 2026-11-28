@@ -552,6 +552,8 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     const soma = (l) => l.reduce((t, v) => t + (Number(v.valor) || 0), 0);
     // parcelas seguintes de contrato somam no faturamento, mas não contam como venda nova
     const qtd = (l) => l.filter((v) => v.conta_venda !== false).length;
+    // vendas feitas no mês que ainda não tiveram pagamento também contam na quantidade
+    const semPag = dados.sem_pagamento || [];
     const deHoje = vendas.filter((v) => v.data === hoje);
     const fatHoje = soma(deHoje), fatMes = soma(vendas);
     const metaMes = squads.reduce((t, s) => t + (Number(s.meta) || 0), 0);
@@ -562,8 +564,8 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     const abertos = dados.abertos || [];
     const aberto = soma(abertos);
     const resumo = {
-      vendasHoje: qtd(deHoje), fatHoje, aberto, fatTotal: fatMes + aberto,
-      vendasMes: qtd(vendas), fatMes, metaMes, pctMeta: metaMes ? Math.round((fatMes / metaMes) * 1000) / 10 : 0,
+      vendasHoje: qtd(deHoje) + semPag.filter((x) => x.data === dados.hoje).length, fatHoje, aberto, fatTotal: fatMes + aberto,
+      vendasMes: qtd(vendas) + semPag.length, fatMes, metaMes, pctMeta: metaMes ? Math.round((fatMes / metaMes) * 1000) / 10 : 0,
       falta, diasRestantes, porDia: falta / Math.max(diasRestantes, 1)
     };
     const porDia = new Array(diasNoMes + 1).fill(0);
@@ -574,7 +576,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     const linhas = squads.map((s) => ({ ...s, meta: Number(s.meta) || 0, vendasL: vendas.filter((v) => v.squad_id === s.id) }));
     const orfas = vendas.filter((v) => !ids.has(v.squad_id));
     if (orfas.length || abertos.some((a) => !ids.has(a.squad_id))) linhas.push({ id: "_outros", nome: "Sem squad definido", icone: "alvo", meta: 0, vendasL: orfas });
-    linhas.forEach((s) => { s.vendas = qtd(s.vendasL); s.faturamento = soma(s.vendasL); s.faturado = s.faturamento + soma(abertos.filter((a) => (s.id === "_outros" ? !ids.has(a.squad_id) : a.squad_id === s.id))); s.pct = s.meta ? Math.round((s.faturamento / s.meta) * 1000) / 10 : 0; });
+    linhas.forEach((s) => { s.vendas = qtd(s.vendasL) + semPag.filter((x) => (s.id === "_outros" ? !ids.has(x.squad_id) : x.squad_id === s.id)).length; s.faturamento = soma(s.vendasL); s.faturado = s.faturamento + soma(abertos.filter((a) => (s.id === "_outros" ? !ids.has(a.squad_id) : a.squad_id === s.id))); s.pct = s.meta ? Math.round((s.faturamento / s.meta) * 1000) / 10 : 0; });
     return { resumo, diario, linhas };
   }
 
@@ -635,7 +637,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
       const rec = soma(doCnpj);
       const fat = rec + soma(abertos.filter((a) => (a.empresa || null) === nome));
       const hoje = soma(doCnpj.filter((v) => v.data === dados.hoje));
-      const qtd = doCnpj.filter((v) => v.conta_venda !== false).length;
+      const qtd = doCnpj.filter((v) => v.conta_venda !== false).length + (dados.sem_pagamento || []).filter((x) => (x.empresa || null) === nome).length;
       const card = document.createElement("div"); card.className = "card cnpj";
       const esq = document.createElement("div");
       const n = document.createElement("div"); n.className = "nome"; n.textContent = nome || "LANÇAMENTOS MANUAIS";
