@@ -242,6 +242,8 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
 .pila .p{text-align:right;font-weight:700}
 .dre-atencao{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px}
 
+.campo-check{display:flex;gap:8px;align-items:center;font-size:15px;cursor:pointer}
+.campo-check input{width:20px;height:20px}
 /* Gestão */
 .gestao{margin-top:clamp(18px,2.4cqi,34px);background:var(--card);border-radius:6px}
 .gestao>summary{cursor:pointer;padding:14px 18px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
@@ -491,6 +493,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
         </table></div>
         <form class="form" id="form-ca" autocomplete="off" style="margin-top:12px">
           <label class="campo">Nome para identificar a empresa (ex.: UNIFM – CNPJ 1)<input type="text" name="nome" maxlength="80" required></label>
+          <label class="campo-check"><input type="checkbox" name="so_dre"> Usar esta empresa <b>só no DRE</b> (não entra no painel de vendas nem no MRR)</label>
           <button class="btn" type="submit">Conectar empresa no Conta Azul</button>
           <button class="btn-sec" type="button" id="btn-ca-sync" style="min-height:44px">Sincronizar agora</button>
         </form>
@@ -1417,7 +1420,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     r.empresas.forEach((e) => {
       const tr = document.createElement("tr");
       td(tr, e.nome);
-      td(tr, e.ultimo_erro ? "Com erro" : e.conectado ? "Conectada" : "Aguardando autorização").title = e.ultimo_erro || "";
+      td(tr, (e.ultimo_erro ? "Com erro" : e.conectado ? "Conectada" : "Aguardando autorização") + (e.so_dre ? " · só DRE" : "")).title = e.ultimo_erro || "";
       td(tr, quando(e.ultima_sync)); td(tr, int(e.receitas), "n");
       const c = document.createElement("td"); const b = document.createElement("button"); b.type = "button"; b.className = "x";
       b.textContent = e.conectado ? "Reconectar" : "Autorizar";
@@ -1436,7 +1439,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     ev.preventDefault();
     const nome = ev.target.nome.value.trim();
     if (!nome) { msg($("#ca-msg"), ERROS_CA.nome_obrigatorio); return; }
-    conectarCA({ empresa_nome: nome }, ev.target.querySelector("button"));
+    conectarCA({ empresa_nome: nome, so_dre: ev.target.so_dre.checked }, ev.target.querySelector("button"));
   });
   $("#btn-ca-sync").addEventListener("click", async (ev) => {
     const b = ev.currentTarget; b.disabled = true;
