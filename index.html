@@ -298,7 +298,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
       <button type="button" data-aba="painel" aria-selected="true">Painel</button>
       <button type="button" data-aba="imr" aria-selected="false">MRR</button>
       <button type="button" data-aba="dre" aria-selected="false" id="aba-btn-dre" hidden>DRE</button>
-      <button type="button" data-aba="equip" aria-selected="false">Painel Equipamentos</button>
+      <button type="button" data-aba="equip" aria-selected="false" id="aba-btn-equip" hidden>Painel Equipamentos</button>
     </nav>
     <div class="spacer"></div>
     <div class="selo-equip" id="selo-equip" hidden>PAINEL<br>EQUIPAMENTOS</div>
@@ -631,6 +631,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     const escopo = abaAtual === "equip";
     const r = await rpc(rpcPainel(), { p_senha: senha });
     if ((abaAtual === "equip") !== escopo) return true;   // trocou de aba no meio: descarta
+    if (escopo && r && r.erro === "sem_permissao") { trocarAba("painel"); return true; }
     if (!r || !r.ok) {
       if (r && (r.erro === "senha_incorreta" || r.erro === "nao_configurado")) {
         esquecerSenha(); senha = null;
@@ -651,6 +652,8 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     $("#gestao").hidden = nivel !== "gestao" || abaAtual !== "painel";
     $("#abas").hidden = !nivel;
     $("#aba-btn-dre").hidden = !nivel;
+    $("#aba-btn-equip").hidden = nivel !== "gestao";   // Painel Equipamentos: só administrador
+    if (abaAtual === "equip" && nivel !== "gestao") trocarAba("painel");
     if (abaAtual === "imr") carregarIMR();
     desenhar();
     avisarNovidades();
