@@ -636,8 +636,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     mostrar("tela-painel");
     $("#gestao").hidden = nivel !== "gestao" || abaAtual !== "painel";
     $("#abas").hidden = !nivel;
-    $("#aba-btn-dre").hidden = nivel !== "gestao";
-    if (abaAtual === "dre" && nivel !== "gestao") trocarAba("painel");
+    $("#aba-btn-dre").hidden = !nivel;
     if (abaAtual === "imr") carregarIMR();
     desenhar();
     avisarNovidades();
@@ -971,7 +970,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   });
 
-  // ---------- aba DRE (só gestão) ----------
+  // ---------- aba DRE (gestão e visualização) ----------
   let dre = null, dreCarregando = false;
   const dreAbertos = new Set();
   const LINHAS_DRE = [
@@ -996,12 +995,12 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
   const moedaS = (v) => (v < -0.004 ? "−" : "") + "R$ " + Math.abs(Math.round(v)).toLocaleString("pt-BR");
 
   async function carregarDRE() {
-    if (dreCarregando || nivel !== "gestao") return;
+    if (dreCarregando || !nivel) return;
     dreCarregando = true;
     $("#dre-status").textContent = "Carregando…";
     const r = await rpc("res_dre", { p_senha: senha, p_mes: $("#dre-mes").value || null });
     dreCarregando = false;
-    if (!r || !r.ok) { $("#dre-status").textContent = r && r.erro === "sem_permissao" ? "Só a senha de gestão vê o DRE." : textoErro(r && r.erro); return; }
+    if (!r || !r.ok) { $("#dre-status").textContent = r && r.erro === "sem_permissao" ? "Sem acesso ao DRE." : textoErro(r && r.erro); return; }
     dre = r;
     const sm = $("#dre-mes"), se = $("#dre-empresa"), ve = se.value;
     if (!sm.options.length) {
