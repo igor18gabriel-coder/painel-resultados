@@ -153,6 +153,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
 .encaixado .slogan{font-size:22px}
 .encaixado .slogan:before{margin-bottom:8px}
 .encaixado .logo-pe{height:60px}
+.selo-equip{font-weight:800;letter-spacing:.12em;font-size:clamp(18px,1.6cqi,30px);line-height:1.1;color:var(--gold);text-align:right;border-right:3px solid var(--gold);padding-right:clamp(10px,1.2cqi,20px);margin-right:clamp(6px,1cqi,16px)}
 /* Abas */
 .abas{display:flex;gap:6px;align-self:flex-end;margin-left:clamp(8px,1.5cqi,24px)}
 .abas button{font:inherit;font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--card);border:1px solid rgba(255,255,255,.25);border-radius:7px;padding:9px 20px;cursor:pointer}
@@ -297,8 +298,10 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
       <button type="button" data-aba="painel" aria-selected="true">Painel</button>
       <button type="button" data-aba="imr" aria-selected="false">MRR</button>
       <button type="button" data-aba="dre" aria-selected="false" id="aba-btn-dre" hidden>DRE</button>
+      <button type="button" data-aba="equip" aria-selected="false">Painel Equipamentos</button>
     </nav>
     <div class="spacer"></div>
+    <div class="selo-equip" id="selo-equip" hidden>PAINEL<br>EQUIPAMENTOS</div>
     <div class="clock"><div class="dia" id="rel-dia">—</div><div class="data" id="rel-data">—</div><div class="hora num" id="rel-hora">—</div></div>
     <div class="fat-top" id="mrr-top" hidden>
       <div class="label">TOTAL RECEBIDO NO MÊS</div>
@@ -623,8 +626,11 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
   async function manterAcesa() { try { if ("wakeLock" in navigator && document.visibilityState === "visible") trava = await navigator.wakeLock.request("screen"); } catch (e) {} }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { manterAcesa(); if (senha) carregar(false); } });
 
+  const rpcPainel = () => (abaAtual === "equip" ? "res_painel_equip" : "res_painel");
   async function carregar(primeira) {
-    const r = await rpc("res_painel", { p_senha: senha });
+    const escopo = abaAtual === "equip";
+    const r = await rpc(rpcPainel(), { p_senha: senha });
+    if ((abaAtual === "equip") !== escopo) return true;   // trocou de aba no meio: descarta
     if (!r || !r.ok) {
       if (r && (r.erro === "senha_incorreta" || r.erro === "nao_configurado")) {
         esquecerSenha(); senha = null;
@@ -807,18 +813,22 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
   const STATUS = { RECEBIDO: "Recebida", EM_ABERTO: "Em aberto", ATRASADO: "Atrasada", PERDIDO: "Perdida" };
 
   function trocarAba(aba) {
+    const eraEquip = abaAtual === "equip", vaiEquip = aba === "equip";
     abaAtual = aba;
+    const vistaPainel = aba === "painel" || vaiEquip;
+    $("#selo-equip").hidden = !vaiEquip;
+    if (eraEquip !== vaiEquip && vistaPainel) { dados = null; anterior = null; if (senha) carregar(false); }
     $$("#abas button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.aba === aba)));
-    $("#aba-painel").hidden = aba !== "painel";
+    $("#aba-painel").hidden = !vistaPainel;
     $("#aba-imr").hidden = aba !== "imr";
     $("#aba-dre").hidden = aba !== "dre";
     $("#dre-top").hidden = aba !== "dre";
     $("#gestao").hidden = nivel !== "gestao" || aba !== "painel";
-    $("#fat-top-painel").hidden = aba !== "painel";
+    $("#fat-top-painel").hidden = !vistaPainel;
     $("#mrr-top").hidden = aba !== "imr";
     if (aba === "imr") carregarIMR();
     if (aba === "dre") carregarDRE();
-    if (aba === "painel" && dados) desenhar(); else encaixar();
+    if (vistaPainel && dados) desenhar(); else encaixar();
   }
   $$("#abas button").forEach((b) => b.addEventListener("click", () => trocarAba(b.dataset.aba)));
 
@@ -1165,7 +1175,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
   // ---------- encaixe na tela (TV) ----------
   function encaixar() {
     const caixa = $("#palco-caixa"), p = $("#palco");
-    const on = abaAtual === "painel" && !$("#tela-painel").hidden;
+    const on = (abaAtual === "painel" || abaAtual === "equip") && !$("#tela-painel").hidden;
     document.body.classList.toggle("encaixado", on);
     if (!on) { caixa.style.width = caixa.style.height = ""; p.style.transform = ""; return; }
     const h = p.offsetHeight;
