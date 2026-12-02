@@ -333,7 +333,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     <div class="card hi" id="card-recebido-hoje"><div class="label">Recebido hoje</div>
       <div class="val num"><span class="cur">R$</span><span data-k="fatHoje">—</span></div>
       <div class="cmp">Faturado hoje <b>R$ <span data-k="faturadoHoje">—</span></b> · <b class="pctx"><span data-k="pctRecHoje">—</span>%</b> recolhido</div></div>
-    <div class="card"><div class="label">Total recolhido</div>
+    <div class="card"><div class="label">Total recolhido até <span id="rec-ate">—</span></div>
       <div class="val num"><span class="cur">R$</span><span data-k="fatMes">—</span></div>
       <div class="cmp"><b class="pctx"><span data-k="pctRecMes">—</span>%</b> do faturado do mês</div>
       <div class="formas" id="formas-recolhido"></div></div>
@@ -764,6 +764,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
         sp.append(i, f + " ", b); return sp;
       }));
     }
+    if ($("#rec-ate") && dados.hoje) $("#rec-ate").textContent = dados.hoje.slice(8, 10) + "/" + dados.hoje.slice(5, 7);
     const cp = $("#card-projecao");
     if (cp) { cp.classList.remove("ok", "perto", "longe"); cp.classList.add(resumo.pctProj >= 100 ? "ok" : resumo.pctProj >= 85 ? "perto" : "longe"); }
     $$('[data-barra="meta"] > div').forEach((d) => { d.style.width = Math.min(100, Math.max(0, resumo.pctMeta)) + "%"; });
