@@ -449,9 +449,9 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
  </div></div>
 
   <details class="gestao" id="gestao" hidden>
-    <summary>Lançar vendas e ajustar metas</summary>
+    <summary id="gestao-titulo">Lançar vendas e ajustar metas</summary>
     <div class="gestao-corpo">
-      <div>
+      <div id="bloco-lancar">
         <h3>Lançar venda</h3>
         <p class="ajuda">A venda aparece no painel de todos em até 1 minuto.</p>
         <form class="form" id="form-venda" autocomplete="off">
@@ -510,7 +510,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
         <p class="msg" id="ca-msg" hidden></p>
       </div>
 
-      <div>
+      <div id="bloco-senhas">
         <h3>Trocar senhas</h3>
         <p class="ajuda">Deixe em branco a que não quiser mudar. Quem estiver usando a senha antiga precisará entrar de novo.</p>
         <form class="form" id="form-senhas" autocomplete="off">
@@ -655,7 +655,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
   function aplicar(r) {
     dados = r; nivel = r.nivel;
     mostrar("tela-painel");
-    $("#gestao").hidden = nivel !== "gestao" || abaAtual !== "painel";
+    ajustarGestao();
     $("#abas").hidden = !nivel;
     $("#aba-btn-dre").hidden = nivel !== "gestao";   // DRE: só administrador
     if (abaAtual === "dre" && nivel !== "gestao") trocarAba("painel");
@@ -828,6 +828,13 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
   const moeda2 = (v) => "R$ " + (Number(v) || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const STATUS = { RECEBIDO: "Recebida", EM_ABERTO: "Em aberto", ATRASADO: "Atrasada", PERDIDO: "Perdida" };
 
+  // área de gestão: no painel principal, completa; no Painel Equipamentos, só a lista de vendas e as metas
+  function ajustarGestao() {
+    const equip = abaAtual === "equip";
+    $("#gestao").hidden = nivel !== "gestao" || (abaAtual !== "painel" && !equip);
+    ["#bloco-lancar", "#bloco-contaazul", "#bloco-senhas"].forEach((id) => { const el = $(id); if (el) el.hidden = equip; });
+    $("#gestao-titulo").textContent = equip ? "Vendas e metas da AM Equipamentos" : "Lançar vendas e ajustar metas";
+  }
   function trocarAba(aba) {
     const eraEquip = abaAtual === "equip", vaiEquip = aba === "equip";
     abaAtual = aba;
@@ -839,7 +846,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     $("#aba-imr").hidden = aba !== "imr";
     $("#aba-dre").hidden = aba !== "dre";
     $("#dre-top").hidden = aba !== "dre";
-    $("#gestao").hidden = nivel !== "gestao" || aba !== "painel";
+    ajustarGestao();
     $("#fat-top-painel").hidden = !vistaPainel;
     $("#mrr-top").hidden = aba !== "imr";
     if (aba === "imr") carregarIMR();
