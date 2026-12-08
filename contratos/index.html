@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de Contratos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: formal, calmo, de escritório jurídico — poucas cores, detalhe fino.
+   IDEA: a mesa de quem prepara contrato: ficha de dados à esquerda, folha A4 à direita, no papel timbrado da empresa.
+   PICTURE: a própria folha do contrato, viva, com os dados do cliente aparecendo em azul enquanto se digita.
+   COLOUR and TYPE: mesa cinza-pedra, papel branco, marinho #112b49 e dourado #bd9558 do timbre. Libre Franklin na interface; a folha usa Helvetica e Times como os PDFs originais.
+   LAYOUT: barra com as 3 abas; ficha 380px | folha. Abaixo de 900px empilha: ficha, depois folha. */
+:root{color-scheme:light dark;
+--bg:light-dark(#dfe3e6,#15181b);--panel:light-dark(#f6f7f8,#1e2226);--ink:light-dark(#16191d,#e9ecef);--mut:light-dark(#5b636c,#9aa3ad);
+--line:light-dark(#c7cdd3,#343a41);--pen:light-dark(#2433a8,#8f9bff);--seal:#b3261e;--navy:#112b49;--gold:#bd9558;--field:light-dark(#fff,#14171a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+
+/* Login */
+#login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.gate{width:min(380px,100%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:36px 30px 30px;text-align:center;box-shadow:0 18px 40px -24px #0006}
+.seal{width:76px;height:76px;margin:0 auto 18px}
+.gate h1{font-size:32px;line-height:1.05;margin:0 0 6px;font-weight:800;letter-spacing:-.01em}
+.gate p{margin:0 0 22px;color:var(--mut)}
+.gate input{width:100%;height:52px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);font-size:22px;text-align:center;letter-spacing:.4em}
+.gate .btn{width:100%;margin-top:12px}
+.err{color:var(--seal);font-size:14px;min-height:22px;margin-top:8px}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+
+/* App */
+#app[hidden],#login[hidden],fieldset[hidden],[hidden]{display:none}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px max(4vw,16px);background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{font-size:20px;margin:0;font-weight:800;display:flex;align-items:center;gap:10px}
+header h1 svg{width:28px;height:28px}
+.tabs{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:12px;flex-wrap:wrap}
+.tab{border:0;background:none;color:var(--mut);height:40px;padding:0 16px;border-radius:9px;font-weight:700}
+.tab[aria-selected=true]{background:var(--ink);color:var(--panel)}
+.out{margin-left:auto;border:1px solid var(--line);background:none;color:var(--mut);height:40px;padding:0 14px;border-radius:9px}
+main{display:grid;grid-template-columns:380px minmax(0,1fr);gap:clamp(18px,3vw,40px);padding:clamp(18px,3vw,40px) max(4vw,16px);max-width:1340px;margin:0 auto;align-items:start}
+.ficha{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;position:sticky;top:90px;max-height:calc(100vh - 110px);overflow:auto}
+fieldset{border:0;margin:0 0 18px;padding:0}
+legend{font-weight:800;font-size:16px;margin-bottom:10px;padding:0}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px;font-weight:500}
+.f{width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);padding:0 12px;font-size:16px}
+.f:focus{border-color:var(--pen)}
+select.f{appearance:auto;padding:0 8px}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font-size:20px;font-weight:700}
+.qty input{width:80px;text-align:center;font-weight:700}
+.qtxt{font-size:14px;color:var(--pen);margin-top:6px}
+.datas{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center}
+.datas>div{display:contents}.datas label{margin:0}
+.btn{height:50px;border:0;border-radius:10px;background:var(--seal);color:#fff;font-weight:800;font-size:16px;padding:0 20px}
+.btn:disabled{opacity:.6;cursor:wait}
+.actions{position:sticky;bottom:-22px;background:var(--panel);padding:14px 0 4px;margin-top:6px;border-top:1px solid var(--line)}
+.actions .btn{width:100%}
+.ghost{background:none;border:0;color:var(--mut);text-decoration:underline;margin-top:8px;height:36px;font-size:14px}
+.pay{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;background:var(--field)}
+.payhead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:14px}
+.rm{border:0;background:none;color:var(--seal);font-size:14px;height:36px;padding:0 6px;text-decoration:underline}
+.seg{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:9px;margin-top:8px}
+.seg button{flex:1;height:38px;border:0;background:none;border-radius:7px;color:var(--mut);font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.add{width:100%;height:44px;margin-top:10px;border:1.5px dashed var(--line);border-radius:10px;background:none;color:var(--ink);font-weight:700}
+.saldo{font-size:14px;margin-top:8px;color:var(--mut)}.saldo.bad{color:var(--seal)}.saldo.ok{color:var(--pen)}
+.status{font-size:14px;margin-top:8px;color:var(--mut);min-height:20px}
+.status.bad{color:var(--seal)}.status.ok{color:var(--pen)}
+.opt{font-weight:400;color:var(--mut)}
+
+/* Folha: mesmas medidas do PDF (A4 = 595pt; margens 54pt) */
+.desk{display:grid;justify-items:center}
+.paper{background:#fff;color:#20252b;width:100%;max-width:800px;box-shadow:0 1px 0 #0001,0 26px 50px -28px #0007;border-radius:3px;position:relative;overflow:hidden;
+  font:14px/1.43 Helvetica,Arial,sans-serif;padding:0 0 28px}
+.paper .head{display:block;width:100%;height:auto}
+.paper .wm{position:absolute;left:12.6%;width:74.8%;top:min(46%,520px);pointer-events:none}
+.pbody{position:relative;padding:0 9.07%}
+.paper h2{font:700 25px/1.2 "Times New Roman",Times,serif;color:var(--navy);text-align:center;margin:14px 0 6px}
+.paper .sub{font:700 14.5px/1.4 Helvetica,Arial,sans-serif;color:var(--navy);text-align:center;margin:0}
+.paper h3{background:#f0f3f7;border-left:3px solid var(--gold);color:var(--navy);font:700 14.5px/1.3 Helvetica,Arial,sans-serif;padding:7px 10px;margin:26px 0 14px}
+.paper p{margin:0 0 10px}
+.paper p.solo{margin-bottom:6px}
+.v{color:#2433a8;font-weight:600}
+.blank{border-bottom:1px solid #9aa3ad;color:#9aa3ad;font-style:italic;font-size:12.5px;padding:0 4px}
+.sigs{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:56px;font-size:12.5px;line-height:1.4}
+.sig{border-top:1px solid #526071;padding-top:8px}
+.sig b{display:block}
+.foot{display:flex;justify-content:space-between;border-top:1px solid var(--gold);margin-top:40px;padding-top:6px;font-size:10px;color:#526071}
+.hint{font-size:13px;color:var(--mut);margin:12px 0 0;text-align:center}
+
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.ficha{position:static;max-height:none}.actions{position:sticky;bottom:0}}
+@media(max-width:600px){.sigs{grid-template-columns:1fr;gap:44px}header{position:static}.out{margin-left:0}.paper{font-size:13px}.paper h2{font-size:20px}}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <div class="gate" id="gate">
+    <svg class="seal" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="34" fill="#112b49"/><circle cx="38" cy="38" r="26" fill="none" stroke="#bd9558" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M27 24h16l7 7v21H27z" fill="#fff"/><path d="M43 24v7h7" fill="#d9c09a"/><path d="M31 37h14M31 42h14M31 47h9" stroke="#112b49" stroke-width="2"/></svg>
+    <h1>Contratos</h1>
+    <p>Digite a senha para entrar</p>
+    <div id="loginForm">
+      <input id="pw" type="password" inputmode="numeric" autocomplete="current-password" aria-label="Senha" maxlength="12">
+      <button class="btn" type="button" id="entrar">Entrar</button>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <header>
+    <h1><svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="34" fill="#112b49"/><path d="M27 24h16l7 7v21H27z" fill="#fff"/></svg>Painel de Contratos</h1>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <button class="out" id="sair" type="button">Sair</button>
+  </header>
+  <main>
+    <div class="ficha" id="ficha">
+      <fieldset>
+        <legend id="qLegend">Quantidade</legend>
+        <div class="qty">
+          <button type="button" id="menos" aria-label="Diminuir">−</button>
+          <input class="f" id="qtd" type="number" min="1" max="99" value="1" aria-labelledby="qLegend">
+          <button type="button" id="mais" aria-label="Aumentar">+</button>
+        </div>
+        <div class="qtxt" id="qtxt"></div>
+      </fieldset>
+      <fieldset id="fsDatas" hidden>
+        <legend>Datas da imersão</legend>
+        <div class="datas">
+          <div><label for="d0">1º dia</label><input class="f" type="date" id="d0" data-d="0"></div>
+          <div><label for="d1">2º dia</label><input class="f" type="date" id="d1" data-d="1"></div>
+          <div><label for="d2">3º dia</label><input class="f" type="date" id="d2" data-d="2"></div>
+        </div>
+        <div class="qtxt">Horário fixo: das 09h às 17h nos três dias.</div>
+      </fieldset>
+      <div id="extras"></div>
+      <fieldset>
+        <legend>Valor e pagamento</legend>
+        <label for="total">Valor total do contrato (R$)</label>
+        <input class="f" id="total" inputmode="numeric" placeholder="0,00">
+        <div id="pags"></div>
+        <button type="button" class="add" id="addPag">+ Dividir em outra forma de pagamento</button>
+        <div class="saldo" id="saldo"></div>
+        <label for="f_venc">Parcelas e vencimentos <span class="opt">(opcional)</span></label>
+        <input class="f" id="f_venc" data-k="venc" placeholder="Ex.: 1ª em 10/01/2027, demais todo dia 10">
+      </fieldset>
+      <div id="campos"></div>
+      <div class="actions">
+        <button class="btn" type="button" id="gerar">Gerar PDF</button>
+        <div class="status" id="status" role="status"></div>
+        <button class="ghost" type="button" id="limpar">Limpar campos</button>
+      </div>
+    </div>
+    <div class="desk">
+      <article class="paper" id="paper" aria-live="polite"></article>
+      <p class="hint">Prévia do contrato. Os dados em azul vêm da ficha ao lado. O PDF sai no papel timbrado, com cabeçalho, marca d'água e rodapé em todas as páginas.</p>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const SENHA = '1234';
+const IMG = {"head1": "data:image/jpeg;base64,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", "head2": "data:image/jpeg;base64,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", "wm": "data:image/jpeg;base64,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"};
+
+/* ===== Empresas contratadas ===== */
+const AMC = {nome:'A.M CONSULTORIA MILIONARIO LTDA', ass:'Alexandre Matos de Oliveira — Sócio-administrador'};
+const AMA = {nome:'AM ACADEMY LTDA', ass:'Alexandre Matos de Oliveira — Sócio-administrador'};
+
+/* ===== Contratos ===== */
+const CONTRATOS = {
+  projetos3d:{aba:'Projetos 3D', un:['projeto 3D','projetos 3D'], fem:false, emp:AMC, montar:()=>contratoP3D()},
+  imersao:   {aba:'Imersão',     un:['ingresso','ingressos'],     fem:false, emp:AMA, datas:true, montar:()=>contratoImersao()},
+  jornada:   {aba:'Jornada',     un:['jornada','jornadas'],       fem:true,  emp:AMC, montar:()=>contratoCSR()}
+};
+
+/* Campos: [chave, rótulo, máscara]. "so" = só aparece nessas abas. */
+const GRUPOS = [
+  {g:'Dados do projeto', so:['projetos3d'], itens:[
+    ['areas','Áreas da cozinha por projeto'],['prazo','Prazo de apresentação da proposta'],
+    ['rodadas','Rodadas de revisão incluídas'],['suporte','Suporte após a entrega final (se houver)']]},
+  {g:'Dados da turma', so:['imersao'], itens:[
+    ['turma','Turma e unidade'],['local','Local e endereço completo'],
+    ['canal','Canal oficial da AM Academy (e-mail ou WhatsApp)']]},
+  {g:'Dados do programa', so:['jornada'], itens:[
+    ['operacao','Operação atendida (nome e unidade)'],
+    ['canal_am','Canal oficial da A.M Consultoria (e-mail ou WhatsApp)']]},
+  {g:'Dados da empresa', itens:[
+    ['razao','Razão social ou nome completo'],['fantasia','Nome fantasia'],['cnpj','CNPJ ou CPF','doc'],
+    ['endereco','Endereço completo'],['cep','CEP','cep'],['email','E-mail','email'],['tel','Telefone','tel']]},
+  {g:'Representante legal', itens:[
+    ['nome','Nome completo'],['cpf','CPF','cpf'],['cargo','Cargo','',['jornada']],['wpp','Telefone/WhatsApp','tel']]}
+];
+const OPCIONAL = new Set(['venc','suporte','fantasia']);
+const LEMBRAR = ['canal','canal_am'];
+const ROTULO = {venc:'Parcelas e vencimentos'}; GRUPOS.forEach(g=>g.itens.forEach(([k,l])=>ROTULO[k]=l));
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let atual = 'projetos3d';
+const dados = {};
+const naAba = (so) => !so || so.includes(atual);
+const ativos = () => GRUPOS.filter(g=>naAba(g.so)).flatMap(g=>g.itens.filter(i=>naAba(i[3])).map(i=>i[0]));
+
+/* ===== Login ===== */
+function entrar(){ $('login').hidden=true; $('app').hidden=false; try{sessionStorage.setItem('ctr_ok','1')}catch(e){} }
+function tentar(){
+  if($('pw').value===SENHA){ $('err').textContent=''; entrar(); }
+  else{ $('err').textContent='Senha incorreta'; const g=$('gate'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); $('pw').select(); }
+}
+$('entrar').addEventListener('click',tentar);
+$('pw').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); tentar(); } });
+$('sair').addEventListener('click',()=>{ try{sessionStorage.removeItem('ctr_ok')}catch(e){} $('app').hidden=true; $('login').hidden=false; $('pw').value=''; $('pw').focus(); });
+try{ if(sessionStorage.getItem('ctr_ok')==='1') entrar(); }catch(e){}
+if(!$('login').hidden) $('pw').focus();
+
+/* ===== Máscaras ===== */
+const dig = s => s.replace(/\D/g,'');
+const MASK = {
+  cnpj: v=>{const d=dig(v).slice(0,14);return d.replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2')},
+  cpf:  v=>{const d=dig(v).slice(0,11);return d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')},
+  doc:  v=>dig(v).length>11?MASK.cnpj(v):MASK.cpf(v),
+  cep:  v=>{const d=dig(v).slice(0,8);return d.replace(/^(\d{5})(\d)/,'$1-$2')},
+  tel:  v=>{const d=dig(v).slice(0,11);if(d.length<=2)return d.length?'('+d:'';if(d.length<=6)return `(${d.slice(0,2)}) ${d.slice(2)}`;if(d.length<=10)return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`}
+};
+
+/* ===== Ficha ===== */
+const campoHTML = ([k,l,m,so]) => `<div ${so?`data-so="${so.join(' ')}"`:''}><label for="f_${k}">${l}</label><input class="f" id="f_${k}" data-k="${k}" ${m?`data-m="${m}"`:''} ${m==='email'?'type="email" inputmode="email"':''} ${['tel','cpf','doc','cep'].includes(m)?'inputmode="numeric"':''}></div>`;
+const grupoHTML = g => `<fieldset ${g.so?`data-so="${g.so.join(' ')}"`:''}><legend>${g.g}</legend>${g.itens.map(campoHTML).join('')}</fieldset>`;
+$('extras').innerHTML = GRUPOS.filter(g=>g.so).map(grupoHTML).join('');
+$('campos').innerHTML = GRUPOS.filter(g=>!g.so).map(grupoHTML).join('');
+
+$('ficha').addEventListener('input',e=>{
+  const i=e.target; if(!i.dataset.k) return;
+  const m=i.dataset.m; if(m && MASK[m]) i.value=MASK[m](i.value);
+  dados[i.dataset.k]=i.value;
+  if(LEMBRAR.includes(i.dataset.k)){ try{localStorage.setItem('ctr_'+i.dataset.k,i.value)}catch(e){} }
+  render();
+});
+function restaurar(){ LEMBRAR.forEach(k=>{ try{ const c=localStorage.getItem('ctr_'+k); if(c){ $('f_'+k).value=c; dados[k]=c; } }catch(e){} }); }
+restaurar();
+
+/* ===== Datas (Imersão) ===== */
+const datas=['','',''];
+document.querySelectorAll('[data-d]').forEach(i=>i.addEventListener('input',()=>{ datas[+i.dataset.d]=i.value; render(); }));
+const fmtData = v => { const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v); return m?`${m[3]}/${m[2]}/${m[1]}`:''; };
+
+/* ===== Quantidade ===== */
+const U=['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
+const D=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
+function extenso(n,f){ if(n<20){let w=U[n]; if(f&&n===1)w='uma'; if(f&&n===2)w='duas'; return w} const d=Math.floor(n/10),u=n%10; return D[d]+(u?' e '+extenso(u,f):'') }
+function qtd(){ let n=parseInt($('qtd').value,10); if(!(n>=1))n=1; if(n>99)n=99; return n }
+function qtdTexto(){ const c=CONTRATOS[atual], n=qtd(); return `${String(n).padStart(2,'0')} (${extenso(n,c.fem)}) ${n===1?c.un[0]:c.un[1]}` }
+$('menos').addEventListener('click',()=>{ $('qtd').value=Math.max(1,qtd()-1); render() });
+$('mais').addEventListener('click',()=>{ $('qtd').value=Math.min(99,qtd()+1); render() });
+$('qtd').addEventListener('input',render);
+$('qtd').addEventListener('blur',()=>{ $('qtd').value=qtd(); render() });
+
+/* ===== Valor e pagamento ===== */
+const C=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+function ext3(n){ if(n===100) return 'cem'; const c=Math.floor(n/100), r=n%100, p=[]; if(c)p.push(C[c]); if(r)p.push(extenso(r,false)); return p.join(' e ') }
+function extInt(n){
+  if(n===0) return 'zero';
+  const mi=Math.floor(n/1e6), mil=Math.floor(n/1000)%1000, r=n%1000, p=[], g=[];
+  if(mi){p.push(mi===1?'um milhão':ext3(mi)+' milhões'); g.push(mi)}
+  if(mil){p.push(mil===1?'mil':ext3(mil)+' mil'); g.push(mil)}
+  if(r){p.push(ext3(r)); g.push(r)}
+  if(p.length===1) return p[0];
+  const lv=g[g.length-1], last=p.pop();
+  return p.join(' ')+((lv<100||lv%100===0)?' e ':' ')+last;
+}
+function reais(cent){
+  const i=Math.floor(cent/100), c=cent%100, p=[];
+  if(i) p.push(extInt(i)+(i===1?' real':(i%1e6===0?' de reais':' reais')));
+  if(c) p.push(extenso(c,false)+(c===1?' centavo':' centavos'));
+  return p.join(' e ')||'zero real';
+}
+const brl = c => 'R$ '+(c/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const moeda = v => { const d=dig(v).slice(0,11); return d?(parseInt(d,10)/100).toLocaleString('pt-BR',{minimumFractionDigits:2}):'' };
+const cents = v => parseInt(dig(v)||'0',10);
+
+let total=0;
+let pags=[{forma:'pix',valor:0,parcelas:1}];
+const efetivos = () => pags.length===1 ? [{...pags[0],valor:total}] : pags;
+
+function descPag(l, inicio){
+  if(l.forma==='pix') return inicio?'Pix':'via Pix';
+  const cc = inicio?'Cartão de crédito':'no cartão de crédito', p=l.parcelas;
+  if(p===1) return cc+', à vista';
+  let t=`${cc}, em ${p} (${extenso(p,true)}) parcelas`;
+  if(l.valor>0){
+    const base=Math.floor(l.valor/p), resto=l.valor-base*p;
+    t += resto===0 ? ` de ${brl(base)}` : `, sendo a primeira de ${brl(base+resto)} e as demais de ${brl(base)}`;
+  }
+  return t;
+}
+/* "Valor total X   Forma de pagamento Y" como no modelo */
+function valorSegs(){ return total?[{val:`${brl(total)} (${reais(total)})`}]:[{blank:'Valor total'}]; }
+function formaSegs(){
+  if(!total) return [{blank:'Forma de pagamento'}];
+  const ls=efetivos();
+  if(ls.length===1) return [{val:descPag(ls[0],true)}];
+  const s=[];
+  ls.forEach((l,i)=>{
+    s.push(`${String.fromCharCode(97+i)}) `);
+    s.push(l.valor>0?{val:`${brl(l.valor)} (${reais(l.valor)}) ${descPag(l,false)}`}:{blank:'valor da parte '+(i+1)});
+    if(i<ls.length-1) s.push('; ');
+  });
+  return s;
+}
+function saldo(){
+  const el=$('saldo');
+  if(pags.length===1||!total){ el.textContent=''; el.className='saldo'; return; }
+  const soma=pags.reduce((a,l)=>a+l.valor,0), dif=total-soma;
+  if(dif===0){ el.textContent='A soma das partes confere com o valor total.'; el.className='saldo ok'; }
+  else{ el.textContent=dif>0?`Falta distribuir ${brl(dif)}.`:`As partes passam do total em ${brl(-dif)}.`; el.className='saldo bad'; }
+}
+function pagsUI(){
+  const multi=pags.length>1;
+  $('pags').innerHTML=pags.map((l,i)=>`<div class="pay" data-i="${i}">
+    <div class="payhead"><span>${multi?'Parte '+(i+1):'Forma de pagamento'}</span>${multi?`<button type="button" class="rm" data-rm="${i}">Remover</button>`:''}</div>
+    <div class="seg" role="group" aria-label="Forma de pagamento">
+      <button type="button" data-forma="pix" aria-pressed="${l.forma==='pix'}">Pix</button>
+      <button type="button" data-forma="cartao" aria-pressed="${l.forma==='cartao'}">Cartão de crédito</button>
+    </div>
+    ${multi?`<label for="pv${i}">Valor desta parte (R$)</label><input class="f" id="pv${i}" data-pv="${i}" inputmode="numeric" placeholder="0,00" value="${l.valor?moeda(String(l.valor)):''}">`:''}
+    ${l.forma==='cartao'?`<label for="pp${i}">Parcelas</label><select class="f" id="pp${i}" data-pp="${i}">${Array.from({length:12},(_,k)=>k+1).map(n=>`<option value="${n}" ${n===l.parcelas?'selected':''}>${n===1?'À vista (1x)':n+'x'}</option>`).join('')}</select>`:''}
+  </div>`).join('');
+  saldo();
+}
+$('total').addEventListener('input',e=>{ e.target.value=moeda(e.target.value); total=cents(e.target.value); saldo(); render(); });
+$('pags').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const i=+b.closest('.pay').dataset.i;
+  if(b.dataset.forma){ pags[i].forma=b.dataset.forma; if(b.dataset.forma==='pix') pags[i].parcelas=1; }
+  if(b.dataset.rm!==undefined){ pags.splice(i,1); }
+  pagsUI(); render();
+});
+$('pags').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.pv!==undefined){ e.stopPropagation(); t.value=moeda(t.value); pags[+t.dataset.pv].valor=cents(t.value); saldo(); render(); }
+});
+$('pags').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.pp!==undefined){ pags[+t.dataset.pp].parcelas=+t.value; render(); }
+});
+$('addPag').addEventListener('click',()=>{
+  if(pags.length===1){ pags[0].valor=total; }
+  const usado=pags.reduce((a,l)=>a+l.valor,0);
+  pags.push({forma:pags[pags.length-1].forma==='pix'?'cartao':'pix',valor:Math.max(0,total-usado),parcelas:1});
+  pagsUI(); render();
+});
+pagsUI();
+
+/* ===== Abas ===== */
+$('tabs').innerHTML = Object.entries(CONTRATOS).map(([k,c])=>`<button class="tab" role="tab" id="t_${k}" data-c="${k}" aria-selected="${k===atual}">${c.aba}</button>`).join('');
+$('tabs').addEventListener('click',e=>{
+  const b=e.target.closest('.tab'); if(!b) return; atual=b.dataset.c;
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t===b));
+  $('status').textContent=''; render();
+});
+
+/* ===== Texto dos contratos =====
+   Blocos: title, sub, h (faixa da cláusula), p (parágrafo), pb (parágrafo em negrito), date, sign.
+   Trechos: 'texto' | {b:'negrito'} | {k:'campo'} | {q:1} quantidade | {dt:0..2} data | {val:'...'} | {blank:'...'} | {gap:1} espaço entre campos */
+function hoje(){ const d=new Date(); const M=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro']; return `${d.getDate()} de ${M[d.getMonth()]} de ${d.getFullYear()}` }
+const P=(...s)=>({t:'p',s}), H=s=>({t:'h',s:[s]}), G={gap:1};
+const enderecoCEP = () => [{k:'endereco'},', CEP ',{k:'cep'}];
+const vencSegs = (lbl) => val('venc') ? [P({b:lbl},{k:'venc'})] : [];
+
+function contratoP3D(){
+  return [
+    {t:'title',s:['CONTRATO DE PRESTAÇÃO DE SERVIÇOS']},
+    {t:'sub',s:['Projeto 3D Personalizado de Cozinha — Atendimento On-line']},
+    H('IDENTIFICAÇÃO DAS PARTES'),
+    P({b:'CONTRATANTE'}),
+    P({b:'Razão social ou nome completo '},{k:'razao'},...(val('fantasia')?[G,{b:'Nome fantasia '},{k:'fantasia'}]:[])),
+    P({b:'CNPJ ou CPF '},{k:'cnpj'},G,{b:'Endereço e CEP '},...enderecoCEP()),
+    P({b:'Representante legal, se aplicável '},{k:'nome'},G,{b:'CPF '},{k:'cpf'}),
+    P({b:'E-mail '},{k:'email'},G,{b:'Telefone '},{k:'tel'},G,{b:'WhatsApp '},{k:'wpp'}),
+    P({b:'CONTRATADA'}),
+    P('A.M CONSULTORIA MILIONARIO LTDA, nome fantasia Fast-Food Milionário, inscrita no CNPJ nº 42.356.849/0001-42, representada por Alexandre Matos de Oliveira, sócio-administrador.'),
+    H('CLÁUSULA PRIMEIRA — OBJETO E ENTREGAS'),
+    P({b:'1.1. '},'A CONTRATADA desenvolverá a quantidade de projetos 3D de layout de cozinha indicada abaixo. O escopo de cada projeto abrange exclusivamente as áreas da cozinha especificadas neste contrato. Todo o serviço será prestado on-line, incluindo levantamento de informações, apresentação, revisões, aprovação, entrega e suporte.'),
+    P({b:'Quantidade de projetos 3D '},{q:1}),
+    P({b:'Áreas da cozinha por projeto '},{k:'areas'}),
+    P({b:'1.2. Estudo operacional. '},'Levantamento das necessidades da operação e análise da sequência de trabalho, dos pontos de circulação e da relação entre as áreas, conforme o escopo contratado.'),
+    P({b:'1.3. Layout e visualização 3D. '},'Desenvolvimento e apresentação da proposta de distribuição das áreas, estações de trabalho, bancadas e equipamentos. O estudo considera as dimensões informadas, o cardápio e os fluxos internos da cozinha, como armazenamento, pré-preparo, produção, montagem e higienização, conforme as áreas contratadas.'),
+    P({b:'1.4. Entrega digital. '},'A CONTRATADA entregará a visualização em 3D, a planta baixa de layout com as medidas de referência e o caderno técnico com a disposição dos equipamentos, bancadas e demais elementos previstos, além das orientações para leitura e aplicação da proposta.'),
+    H('CLÁUSULA SEGUNDA — ENVIO DE INFORMAÇÕES E DESENVOLVIMENTO'),
+    P({b:'2.1. Canal do projeto. '},'A CONTRATADA informará o grupo oficial de WhatsApp e identificará o projetista responsável. O grupo será utilizado para o envio dos dados, o registro das aprovações, o agendamento das reuniões e o suporte. Quando necessário, a equipe poderá indicar uma pasta digital e comunicar o link no grupo.'),
+    P({b:'2.2. Informações da operação. '},'A CONTRATANTE enviará as medidas do espaço, planta existente quando disponível, fotos e vídeos, posição de portas, janelas e pontos de infraestrutura, cardápio, volume de produção, equipe por turno e relação de equipamentos existentes e previstos, com suas dimensões quando disponíveis.'),
+    P({b:'2.3. '},'O projetista analisará o material, indicará as pendências e poderá solicitar medidas ou informações complementares. A CONTRATANTE deverá confirmar a exatidão dos dados fornecidos e informar mudanças no imóvel, nos equipamentos ou na operação. O desenvolvimento começa após a confirmação, pelo grupo, do recebimento das informações suficientes.'),
+    P({b:'2.4. Apresentação e aprovação. '},'A CONTRATADA apresentará a proposta em reunião on-line previamente agendada. A CONTRATANTE enviará suas observações de forma consolidada pelo grupo. Após os ajustes aplicáveis, registrará sua aprovação por escrito. A versão final será disponibilizada em formato digital pelo canal acordado.'),
+    P({b:'Prazo de apresentação da proposta '},{k:'prazo'}),
+    P({b:'Rodadas de revisão incluídas '},{k:'rodadas'}),
+    P({b:'2.5. '},'As revisões abrangem ajustes dentro das áreas e premissas contratadas. Inclusão de uma nova cozinha, ampliação das áreas contratadas ou alteração relevante de premissas poderá exigir nova proposta. A CONTRATADA comunicará o impacto no preço e no cronograma e somente iniciará o trabalho adicional após aprovação escrita.'),
+    P({b:'2.6. '},'Atrasos no envio de dados, no retorno ou na aprovação serão registrados no grupo. As partes alinharão o novo prazo das etapas afetadas.'),
+    H('CLÁUSULA TERCEIRA — SUPORTE E ORIENTAÇÃO DE IMPLANTAÇÃO'),
+    P({b:'3.1. '},'O projetista prestará suporte no grupo oficial para esclarecer dúvidas sobre as etapas, os documentos entregues e a aplicação do layout. A CONTRATADA realizará treinamento on-line de 1h30 (uma hora e trinta minutos), em data agendada, para apresentar as orientações de implantação e esclarecer dúvidas da equipe da CONTRATANTE.'),
+    ...(val('suporte')?[P({b:'Suporte após a entrega final '},{k:'suporte'})]:[]),
+    H('CLÁUSULA QUARTA — RESPONSABILIDADES NA EXECUÇÃO'),
+    P({b:'4.1. '},'A CONTRATANTE providenciará a conferência das medidas no espaço físico da cozinha antes de executar a implantação, fabricar bancadas ou comprar e instalar equipamentos. Também será responsável pela contratação dos executores, pelas aprovações aplicáveis e pelos projetos complementares necessários.'),
+    P({b:'4.2. '},'O escopo corresponde ao estudo de layout operacional e às entregas da Cláusula Primeira. Projetos executivos de instalações elétricas, hidráulicas, de gás, exaustão, estrutura e prevenção contra incêndio, bem como obra, compras, instalações e emissão de ART ou RRT, dependem de contratação específica e, quando exigível, de profissional habilitado.'),
+    H('CLÁUSULA QUINTA — PREÇO E PAGAMENTO'),
+    P({b:'Valor total '},...valorSegs(),G,{b:'Forma de pagamento '},...formaSegs()),
+    ...vencSegs('Parcelas e vencimentos '),
+    H('CLÁUSULA SEXTA — ENCERRAMENTO E ACERTO FINANCEIRO'),
+    P({b:'6.1. '},'A parte prejudicada por descumprimento poderá comunicar o ocorrido por escrito e conceder prazo razoável de correção, quando cabível. Se a falha persistir ou não puder ser corrigida, poderá encerrar o contrato, preservados os direitos legais.'),
+    P({b:'6.2. '},'No encerramento antecipado, o acerto considerará os pagamentos realizados, as etapas efetivamente executadas e o motivo do encerramento. A CONTRATADA apresentará demonstrativo por escrito. Quando aplicável, será respeitado o direito de arrependimento de sete dias previsto no Código de Defesa do Consumidor.'),
+    H('CLÁUSULA SÉTIMA — MATERIAIS, SIGILO E ASSINATURA'),
+    P({b:'7.1. '},'A CONTRATANTE poderá utilizar as entregas nas cozinhas contempladas neste contrato e compartilhá-las com sua equipe e os profissionais da implantação. As partes manterão o sigilo sobre as informações confidenciais recebidas, ressalvadas as divulgações exigidas por lei.'),
+    P({b:'7.2. '},'O contrato vigora a partir da última assinatura, física ou eletrônica. Alterações serão formalizadas por escrito. Eventuais controvérsias serão submetidas ao foro competente conforme a legislação aplicável.'),
+    {t:'date',s:[hoje()+'.']},
+    {t:'sign'}
+  ];
+}
+
+function contratoImersao(){
+  return [
+    {t:'title',s:['CONTRATO DE PRESTAÇÃO DE SERVIÇOS']},
+    {t:'sub',s:['Ingresso para a Imersão Presencial de 3 Dias']},
+    {t:'sub',s:['Universidade FastFood Milionário']},
+    H('IDENTIFICAÇÃO DAS PARTES'),
+    P({b:'CONTRATANTE'}),
+    P({b:'Razão social ou nome completo '},{k:'razao'},...(val('fantasia')?[G,{b:'Nome fantasia '},{k:'fantasia'}]:[])),
+    P({b:'CNPJ ou CPF '},{k:'cnpj'},G,{b:'Endereço e CEP '},...enderecoCEP()),
+    P({b:'Representante legal, se aplicável '},{k:'nome'},G,{b:'CPF '},{k:'cpf'}),
+    P({b:'E-mail '},{k:'email'},G,{b:'Telefone '},{k:'tel'},G,{b:'WhatsApp '},{k:'wpp'}),
+    P({b:'CONTRATADA'}),
+    P('AM ACADEMY LTDA, nome fantasia Universidade Fast Food Milionário, inscrita no CNPJ nº 61.518.895/0001-45, com sede na Rua Tom Jobim, nº 254, quadra 8, lote 23, Parque Atlântico, Macaé/RJ, CEP 27963-454, representada por Alexandre Matos de Oliveira, sócio-administrador.'),
+    P({b:'Canal oficial para comunicações '},{k:'canal'}),
+    H('CLÁUSULA PRIMEIRA — OBJETO E PROGRAMAÇÃO'),
+    P({b:'1.1. '},'A CONTRATADA disponibilizará a quantidade de ingressos Essenciais indicada abaixo para a edição contratada da Imersão da Universidade FastFood Milionário. Cada ingresso dá direito à participação presencial de uma pessoa nos três dias.'),
+    P({b:'Quantidade de ingressos '},{q:1}),
+    P({b:'Turma e unidade '},{k:'turma'},G,{b:'Datas '},{dt:0},', ',{dt:1},' e ',{dt:2}),
+    P({b:'Local '},{k:'local'},G,{b:'Horário '},'das 09h às 17h, nos três dias'),
+    P({b:'1.2. '},'Cada ingresso dá acesso à programação da turma contratada e inclui café da manhã, almoço e café da tarde nos três dias. O participante é responsável por suas despesas de deslocamento e hospedagem, salvo acordo escrito entre as partes.'),
+    H('CLÁUSULA SEGUNDA — VALIDADE DO INGRESSO E CREDENCIAMENTO'),
+    {t:'pb',s:['2.1. Cada ingresso é válido exclusivamente para a turma e as três datas previstas no item 1.1. A CONTRATANTE não poderá solicitar a troca de turma, unidade ou datas, nem usar o ingresso como crédito para outra edição. Permanecem assegurados os direitos legais em caso de alteração ou cancelamento do evento pela CONTRATADA.']},
+    P({b:'2.2. '},'A CONTRATANTE informará o nome de cada participante pelo canal oficial, conforme as orientações de credenciamento. O participante deverá apresentar documento de identificação quando solicitado.'),
+    H('CLÁUSULA TERCEIRA — PREÇO E CONDIÇÕES DE PAGAMENTO'),
+    P({b:'3.1. Valor total '},...valorSegs(),G,{b:'Forma de pagamento '},...formaSegs()),
+    ...vencSegs('Parcelas e vencimentos '),
+    P({b:'3.2. '},'A CONTRATANTE pagará o preço nas condições acordadas neste instrumento. A CONTRATADA encaminhará o comprovante ou a confirmação da reserva pelo canal oficial.'),
+    H('CLÁUSULA QUARTA — DESISTÊNCIA, AUSÊNCIA E ALTERAÇÃO DO EVENTO'),
+    P({b:'4.1. Desistência em até sete dias. '},'Quando aplicável o direito de arrependimento do art. 49 do Código de Defesa do Consumidor, a CONTRATANTE poderá exercê-lo no prazo legal de 7 (sete) dias, mediante comunicação pelo canal oficial, com devolução integral dos valores pagos, sem multa ou retenção, e cancelamento das cobranças futuras.'),
+    P({b:'4.2. Desistência após o prazo legal ou ausência. '},'A desistência por conveniência ou o não comparecimento a um ou mais dias não gera remarcação, crédito para outra turma ou reembolso automático, observados os direitos previstos em lei. Os ingressos permanecem reservados para a turma contratada até a realização do evento.'),
+    P({b:'4.3. Cancelamento ou alteração pela CONTRATADA. '},'A CONTRATADA comunicará prontamente o cancelamento ou a alteração de data ou local que afete substancialmente a participação. Nessas hipóteses, a CONTRATANTE poderá optar pela devolução integral dos valores pagos ou aceitar, expressamente, uma alternativa oferecida pela CONTRATADA, preservados os demais direitos legais.'),
+    H('CLÁUSULA QUINTA — OBRIGAÇÕES DAS PARTES'),
+    P({b:'5.1. '},'A CONTRATADA providenciará a estrutura, a equipe e as entregas previstas para a imersão, orientará o credenciamento e informará alterações relevantes pelo canal oficial.'),
+    P({b:'5.2. '},'A CONTRATANTE cumprirá as condições de pagamento, informará os dados necessários ao credenciamento e orientará os participantes a observar os horários, as regras do local e as instruções da equipe.'),
+    H('CLÁUSULA SEXTA — MATERIAIS, CONFIDENCIALIDADE E DADOS'),
+    P({b:'6.1. '},'O participante poderá aplicar em sua operação o conteúdo aprendido na imersão. Os materiais fornecidos e a metodologia permanecem de titularidade da CONTRATADA ou dos respectivos titulares. Sua reprodução, distribuição externa ou comercialização depende de autorização, ressalvadas as hipóteses legais.'),
+    P({b:'6.2. '},'As partes preservarão as informações técnicas, comerciais e operacionais confidenciais às quais tiverem acesso em razão da imersão, ressalvada a divulgação exigida por lei.'),
+    P({b:'6.3. '},'Os dados pessoais necessários à contratação, ao credenciamento e ao atendimento serão tratados para essas finalidades e para o cumprimento das obrigações legais aplicáveis. Solicitações sobre dados pessoais poderão ser encaminhadas pelo canal oficial.'),
+    H('CLÁUSULA SÉTIMA — COMUNICAÇÕES, VIGÊNCIA E ASSINATURA'),
+    P({b:'7.1. '},'Este contrato entra em vigor na data da última assinatura. As comunicações referentes à reserva e ao evento serão encaminhadas aos contatos informados pelas partes.'),
+    P({b:'7.2. '},'As partes poderão assinar física ou eletronicamente. Eventuais controvérsias serão submetidas ao foro competente conforme a legislação aplicável.'),
+    {t:'date',s:['_____________________, '+hoje()+'.']},
+    {t:'sign'}
+  ];
+}
+
+function contratoCSR(){
+  return [
+    {t:'title',s:['CONTRATO DE PRESTAÇÃO DE SERVIÇOS']},
+    {t:'sub',s:['Programa Cozinha Super Rápida (CSR) — Acompanhamento de 12 meses']},
+    H('IDENTIFICAÇÃO DAS PARTES'),
+    P({b:'CONTRATANTE'}),
+    P({b:'Razão social: '},{k:'razao'},G,{b:'Nome fantasia: '},{k:'fantasia'}),
+    P({b:'CNPJ: '},{k:'cnpj'},G,{b:'Endereço: '},...enderecoCEP()),
+    P({b:'Representante legal: '},{k:'nome'},G,{b:'CPF: '},{k:'cpf'}),
+    P({b:'Cargo: '},{k:'cargo'},G,{b:'E-mail: '},{k:'email'},G,{b:'Telefone: '},{k:'tel'},G,{b:'WhatsApp: '},{k:'wpp'}),
+    P({b:'Operação atendida: '},{k:'operacao'}),
+    P({b:'CONTRATADA'}),
+    P('A.M CONSULTORIA MILIONARIO LTDA, nome fantasia Fast-Food Milionário, inscrita no CNPJ nº 42.356.849/0001-42, com sede na Alameda Lagoa da, nº 757, apartamento 1302, Novo Cavaleiros, Macaé/RJ, CEP 27930-000, representada por Alexandre Matos de Oliveira, sócio-administrador.'),
+    P({b:'Canal oficial de atendimento e notificações: '},{k:'canal_am'}),
+    H('CLÁUSULA PRIMEIRA — TREINAMENTO E ACOMPANHAMENTO'),
+    P({b:'1.1. '},'A CONTRATADA prestará treinamento e consultoria on-line do Programa Cozinha Super Rápida (CSR), durante 12 (doze) meses, para a operação indicada neste contrato. O acompanhamento inclui onboarding, plano de negócios, orientação para implementação, reuniões agendadas e suporte da equipe.'),
+    P({b:'Quantidade contratada: '},{q:1}),
+    P({b:'1.2. Onboarding. '},'Na etapa inicial, a equipe apresentará a dinâmica do programa, identificará os interlocutores da operação, orientará a liberação dos acessos e reunirá as informações necessárias ao diagnóstico. A CONTRATANTE indicará um responsável interno e fornecerá os dados operacionais solicitados que sejam pertinentes ao atendimento.'),
+    P({b:'1.3. Plano de negócios. '},'Concluído o onboarding, o consultor responsável da CONTRATADA elaborará um plano de negócios individualizado para a operação e o apresentará à CONTRATANTE em reunião previamente agendada. As partes identificarão e priorizarão, em conjunto, os problemas a tratar durante o programa, considerando seu impacto na operação, sua urgência e as condições de execução.'),
+    P({b:'1.4. '},'O plano registrará, para cada prioridade, o problema identificado, a solução ou ação proposta, os responsáveis, os prazos estimados e os critérios de acompanhamento. A CONTRATADA disponibilizará o plano pelo canal oficial e registrará os ajustes acordados ao longo do programa.'),
+    P({b:'1.5. Reuniões de acompanhamento. '},'As partes agendarão previamente as reuniões destinadas a apresentar as soluções propostas, acompanhar sua execução e verificar os resultados obtidos. A equipe registrará os encaminhamentos, as pendências e os próximos passos no canal oficial. Quando uma ação não produzir o resultado esperado, o consultor avaliará os fatores envolvidos e proporá ajustes ao plano.'),
+    H('CLÁUSULA PRIMEIRA — ACESSO, REUNIÕES E SUPORTE (CONTINUAÇÃO)'),
+    P({b:'1.6. '},'Durante o acompanhamento, a CONTRATANTE terá acesso às aulas, aos materiais de apoio e às ferramentas do programa disponibilizados no ambiente informado no onboarding. A equipe orientará o acesso e comunicará o calendário dos encontros ao vivo.'),
+    P({b:'1.7. Frequência dos encontros. '},'Durante os 12 meses de acompanhamento, a CONTRATANTE terá direito a uma reunião on-line por semana, em grupo, conduzida por Alexandre Matos, sobre temas variados voltados à melhoria da operação. Na fase de acompanhamento, haverá também uma reunião mensal com o time de Sucesso do Cliente (CS) e uma reunião mensal com a consultora.'),
+    P({b:'1.8. '},'A equipe prestará suporte pelo grupo oficial de segunda a sexta-feira, das 9h às 17h, no horário de Brasília, exceto feriados. A CONTRATANTE poderá enviar dúvidas, relatar dificuldades de implementação e solicitar orientação sobre as ações do plano entre as reuniões.'),
+    H('CLÁUSULA SEGUNDA — VIGÊNCIA E INÍCIO DO ACOMPANHAMENTO'),
+    P({b:'2.1. '},'O contrato entra em vigor na data da última assinatura. Os 12 (doze) meses de acompanhamento serão contados da reunião de onboarding, cuja data será registrada no canal oficial.'),
+    P({b:'2.2. '},'As partes combinarão a data do onboarding após a assinatura. O acompanhamento termina ao fim do prazo e poderá ser renovado mediante acordo escrito.'),
+    H('CLÁUSULA TERCEIRA — AGENDA E REMARCAÇÕES'),
+    P({b:'3.1. '},'As reuniões ocorrerão on-line, em datas combinadas pelo canal oficial. Se uma das partes precisar remarcar, deverá comunicar a outra assim que possível.'),
+    P({b:'3.2. '},'A CONTRATADA oferecerá reposição das reuniões individuais que cancelar. Ausências e atrasos no envio de informações pela CONTRATANTE serão tratados no canal oficial para ajuste das etapas afetadas. A ausência isolada não prorroga automaticamente a vigência.'),
+    H('CLÁUSULA QUARTA — RESPONSABILIDADES'),
+    P({b:'4.1. '},'A CONTRATADA deverá designar o consultor responsável, elaborar e apresentar o plano de negócios, acompanhar as prioridades acordadas e comunicar fatos que possam afetar o cronograma.'),
+    P({b:'4.2. '},'A CONTRATANTE deverá indicar um responsável, participar das reuniões, fornecer dados corretos e necessários, realizar os pagamentos acordados e conduzir a implementação das ações em sua operação e compartilhar os dados necessários à avaliação do avanço.'),
+    P({b:'4.3. '},'A consultoria é uma obrigação de meio. A CONTRATADA deve prestar o acompanhamento com diligência. Os resultados dependem das condições da operação e da execução das ações, sem garantia de faturamento, lucro ou outro resultado específico.'),
+    H('CLÁUSULA QUINTA — PREÇO, PAGAMENTO E INADIMPLÊNCIA'),
+    P({b:'5.1. Valor total: '},...valorSegs(),G,{b:'Forma de pagamento: '},...formaSegs(),'.'),
+    P(...(val('venc')?[{b:'Parcelas e vencimentos: '},{k:'venc'},'. ']:[]),'Quando houver parcelamento, as parcelas compõem o preço do acompanhamento contratado pelo prazo de 12 meses.'),
+    P({b:'5.2. '},'Em caso de atraso, a CONTRATADA notificará a CONTRATANTE por escrito para regularização. Persistindo o atraso após o prazo informado na notificação, a CONTRATADA poderá suspender as entregas futuras ou resolver o contrato, conforme a Cláusula Sexta e a legislação aplicável.'),
+    P({b:'5.3. '},'A suspensão será comunicada por escrito. Após a regularização, as partes alinharão a retomada e o cronograma das entregas afetadas. A cobrança observará o acerto previsto na Cláusula Sexta e a legislação aplicável.'),
+    H('CLÁUSULA SEXTA — DESISTÊNCIA, MULTA E ACERTO FINANCEIRO'),
+    P({b:'6.1. Desistência gratuita em até 7 (sete) dias corridos. '},'A CONTRATANTE poderá desistir, sem precisar justificar, mediante comunicação escrita pelo canal oficial indicado neste contrato, em até 7 (sete) dias corridos contados da última assinatura. Nesse caso, a CONTRATADA devolverá integralmente os valores pagos, sem multa, taxa ou desconto, mesmo que o onboarding ou a liberação dos acessos já tenham ocorrido. As parcelas futuras serão canceladas. Ficam preservados o termo inicial e as demais condições legais mais favoráveis quando se aplicar o direito de arrependimento do art. 49 do Código de Defesa do Consumidor.'),
+    P({b:'6.2. Desistência após o prazo de 7 (sete) dias. '},'Após o prazo de desistência gratuita, a CONTRATANTE poderá encerrar o acompanhamento por sua conveniência, por escrito. O encerramento produz efeitos a partir do recebimento da comunicação no canal oficial, salvo se as partes ajustarem outra data por escrito. O valor dos serviços efetivamente prestados até essa data será apurado no acerto financeiro.'),
+    P({b:'6.3. Multa por desistência após o prazo gratuito. '},'Na hipótese do item 6.2, poderá ser cobrada multa compensatória de 20% (vinte por cento). A multa será calculada sobre o valor da parte do serviço ainda não executada, apurado pela diferença entre o preço total e o valor dos serviços efetivamente prestados. A multa não será somada à cobrança integral das parcelas referentes ao serviço não executado.'),
+    P({b:'6.4. Acerto financeiro. '},'A CONTRATADA apresentará demonstrativo escrito com os valores pagos, os serviços prestados, a base de cálculo da multa, quando cabível, e o saldo a pagar ou a restituir. Os pagamentos já realizados serão abatidos do valor devido no acerto.'),
+    P({b:'6.5. Encerramento por descumprimento. '},'A parte prejudicada poderá notificar a outra para corrigir o descumprimento em prazo razoável, quando cabível. Se o problema não for corrigido ou não admitir correção, a parte prejudicada poderá resolver o contrato. A multa do item 6.3 não se aplica à CONTRATANTE se o encerramento decorrer de descumprimento da CONTRATADA. Ficam preservados os demais direitos de rescisão e restituição previstos em lei.'),
+    H('CLÁUSULA SÉTIMA — CONFIDENCIALIDADE E MATERIAIS'),
+    P({b:'7.1. '},'As partes manterão em sigilo as informações técnicas, comerciais, financeiras e operacionais recebidas em razão do acompanhamento e limitarão seu acesso às pessoas que precisem conhecê-las para executar o contrato, ressalvadas divulgações obrigatórias por lei.'),
+    P({b:'7.2. '},'A CONTRATANTE poderá usar o plano de negócios e os materiais fornecidos na operação atendida, inclusive com sua equipe. A metodologia e os materiais da CONTRATADA permanecem de sua titularidade. Sua revenda, publicação ou distribuição externa depende de autorização escrita.'),
+    H('CLÁUSULA OITAVA — DADOS PESSOAIS'),
+    P({b:'8.1. '},'As partes tratarão os dados pessoais necessários à execução do contrato, ao atendimento e ao cumprimento de obrigações legais, observada a Lei Geral de Proteção de Dados Pessoais. Cada parte adotará medidas de segurança compatíveis com os dados que tratar.'),
+    P({b:'8.2. '},'Pedidos relativos a dados pessoais poderão ser encaminhados pelo canal oficial indicado no quadro inicial.'),
+    H('CLÁUSULA NONA — COMUNICAÇÕES E ASSINATURAS'),
+    P({b:'9.1. '},'As partes manterão atualizados seus contatos e formalizarão por escrito as alterações de escopo, preço ou prazo.'),
+    P({b:'9.2. '},'As partes poderão assinar física ou eletronicamente, por meio que permita identificar os signatários e verificar a integridade do documento. Eventuais controvérsias serão submetidas ao foro competente segundo a legislação aplicável.'),
+    {t:'date',s:['_____________________, '+hoje()+'.']},
+    {t:'sign'}
+  ];
+}
+
+const blocos = () => CONTRATOS[atual].montar();
+const val = k => (dados[k]||'').trim();
+
+/* ===== Prévia ===== */
+function segHTML(s){ return s.map(x=>{
+  if(typeof x==='string') return esc(x);
+  if(x.gap) return '&nbsp;&nbsp;&nbsp; ';
+  if(x.b) return `<b>${esc(x.b)}</b>`;
+  if(x.q) return `<span class="v">${esc(qtdTexto())}</span>`;
+  if(x.val!==undefined) return `<span class="v">${esc(x.val)}</span>`;
+  if(x.blank) return `<span class="blank">${esc(x.blank)}</span>`;
+  if(x.dt!==undefined){ const d=fmtData(datas[x.dt]); return d?`<span class="v">${d}</span>`:`<span class="blank">${x.dt+1}º dia</span>`; }
+  const v=val(x.k); return v?`<span class="v">${esc(v)}</span>`:`<span class="blank">${esc(ROTULO[x.k])}</span>`;
+}).join('') }
+
+function render(){
+  const c=CONTRATOS[atual];
+  $('qtxt').textContent = qtdTexto();
+  $('qLegend').textContent = 'Quantidade de '+c.un[1];
+  $('fsDatas').hidden = !c.datas;
+  document.querySelectorAll('#ficha [data-so]').forEach(f=>f.hidden=!f.dataset.so.split(' ').includes(atual));
+  $('paper').innerHTML = `<img class="head" src="${IMG.head1}" alt=""><img class="wm" src="${IMG.wm}" alt=""><div class="pbody">` + blocos().map(b=>{
+    if(b.t==='title') return `<h2>${segHTML(b.s)}</h2>`;
+    if(b.t==='sub') return `<p class="sub">${segHTML(b.s)}</p>`;
+    if(b.t==='pb') return `<p><b>${segHTML(b.s)}</b></p>`;
+    if(b.t==='h') return `<h3>${segHTML(b.s)}</h3>`;
+    if(b.t==='date') return `<p>${segHTML(b.s)}</p>`;
+    if(b.t==='sign') return `<div class="sigs"><div class="sig"><b>CONTRATANTE</b>${val('razao')?esc(val('razao')):'Razão social ou nome completo'}<br>${val('nome')?esc(val('nome')):'Representante legal'}</div><div class="sig"><b>CONTRATADA</b>${esc(c.emp.nome)}<br>${esc(c.emp.ass)}</div></div>`;
+    return `<p>${segHTML(b.s)}</p>`;
+  }).join('') + `<div class="foot"><span>${esc(c.emp.nome)}</span><span>Página 1 de N</span></div></div>`;
+}
+
+/* ===== PDF no mesmo layout dos modelos (A4, pontos) ===== */
+let downloads=null;
+if(window.claude && window.claude.use) window.claude.use('downloads').then(d=>{downloads=d}).catch(()=>{});
+
+const NAVY=[17,43,73], INK=[32,37,43], GOLD=[189,149,88], SLATE=[82,96,113], BAND=[240,243,247];
+const PW=595.28, ML=54, MR=541.28, TW=MR-ML, LIM=790, FS=10.5, LH=15;
+
+/* Converte trechos em pedaços de texto com estilo */
+function runs(s){
+  const r=[];
+  s.forEach(x=>{
+    if(typeof x==='string') r.push({t:x,b:false});
+    else if(x.gap) r.push({gap:true});
+    else if(x.b) r.push({t:x.b,b:true});
+    else if(x.q) r.push({t:qtdTexto(),b:false});
+    else if(x.val!==undefined) r.push({t:x.val,b:false});
+    else if(x.blank) r.push({t:'______________',b:false});
+    else if(x.dt!==undefined) r.push({t:fmtData(datas[x.dt])||'___/___/______',b:false});
+    else r.push({t:val(x.k)||'______________',b:false});
+  });
+  return r;
+}
+const limpa = t => t.replace(/[‘’]/g,"'").replace(/–/g,'-');
+
+function montarPDF(){
+  const {jsPDF}=window.jspdf;
+  const c=CONTRATOS[atual];
+  const doc=new jsPDF({unit:'pt',format:'a4'});
+  let y=0;
+  const fundo=(primeira)=>{
+    if(primeira) doc.addImage(IMG.head1,'JPEG',0,0,PW,73);
+    else doc.addImage(IMG.head2,'JPEG',0,0,PW,21);
+    doc.addImage(IMG.wm,'JPEG',75,387.9,445.3,66);
+  };
+  const novaPagina=()=>{ doc.addPage(); fundo(false); y=59; };
+  const cabe=h=>{ if(y+h>LIM) novaPagina(); };
+  const fonte=(b,size,cor)=>{ doc.setFont('helvetica',b?'bold':'normal'); doc.setFontSize(size); doc.setTextColor(...cor); };
+
+  /* Parágrafo com negrito e normal misturados, quebrando linha por palavra */
+  function paragrafo(rs,size=FS,lh=LH,x0=ML,w=TW,cor=INK){
+    const linhas=[[]]; let lw=0;
+    const larg=(t,b)=>{ fonte(b,size,cor); return doc.getStringUnitWidth(t,{kerning:{}})*size; };
+    const sp=larg(' ',false);
+    rs.forEach(r=>{
+      if(r.gap){ const g=12; if(lw>0){ linhas[linhas.length-1].push({gap:g}); lw+=g; } return; }
+      const partes=limpa(r.t).split(/(\s+)/).filter(p=>p!=='');
+      partes.forEach(p=>{
+        if(/^\s+$/.test(p)){ if(lw>0){ linhas[linhas.length-1].push({t:' ',b:r.b,w:sp}); lw+=sp; } return; }
+        const pw=larg(p,r.b);
+        if(lw+pw>w && lw>0){
+          const L=linhas[linhas.length-1]; while(L.length && (L[L.length-1].gap||L[L.length-1].t===' ')) L.pop();
+          linhas.push([]); lw=0;
+        }
+        linhas[linhas.length-1].push({t:p,b:r.b,w:pw}); lw+=pw;
+      });
+    });
+    linhas.forEach(L=>{
+      cabe(lh);
+      let x=x0;
+      /* junta palavras seguidas do mesmo estilo num só texto, para o PDF guardar os espaços */
+      const grupos=[]; L.forEach(it=>{ const g=grupos[grupos.length-1]; if(!it.gap && g && !g.gap && g.b===it.b){ g.t+=it.t; g.w+=it.w; } else grupos.push({...it}); });
+      grupos.forEach(it=>{ if(it.gap){ x+=it.gap; return; } fonte(it.b,size,cor); doc.text(it.t,x,y+size*0.78); x+=it.w; });
+      y+=lh;
+    });
+  }
+
+  fundo(true); y=88;
+  let ultimo=null;
+  blocos().forEach((b,i,arr)=>{
+    const rs=runs(b.s||[]);
+    if(b.t==='title'){ doc.setFont('times','bold'); doc.setFontSize(19); doc.setTextColor(...NAVY); doc.text(limpa(rs.map(r=>r.t).join('')),PW/2,y+14.6,{align:'center'}); y+=27; }
+    else if(b.t==='sub'){ fonte(true,11,NAVY); doc.text(limpa(rs.map(r=>r.t).join('')),PW/2,y+8.6,{align:'center'}); y+=14; }
+    else if(b.t==='h'){
+      if(ultimo==='sub') y+=23; else y+=5;
+      if(y+23+40+LH>LIM) novaPagina();
+      doc.setFillColor(...BAND); doc.rect(ML,y,TW,23,'F');
+      doc.setFillColor(...GOLD); doc.rect(ML,y,2,23,'F');
+      fonte(true,11,NAVY); doc.text(limpa(rs[0].t),62,y+14.9);
+      y+=40;
+    }
+    else if(b.t==='pb'){ paragrafo(rs.map(r=>({...r,b:true}))); y+=7; }
+    else if(b.t==='date'){ y+=0; paragrafo(rs); y+=7; }
+    else if(b.t==='sign'){
+      if(y+40+40>LIM) novaPagina();
+      y+=40;
+      doc.setDrawColor(...SLATE); doc.setLineWidth(.7);
+      doc.line(ML,y,286.6,y); doc.line(308.6,y,MR,y);
+      const col=(x,lin)=>{ lin.forEach((t,j)=>{ fonte(j===0,9.5,INK); doc.text(limpa(t),x,y+7.5+7.4+j*13); }); };
+      col(ML,['CONTRATANTE', val('razao')||'______________', val('nome')||'______________']);
+      col(308.6,['CONTRATADA', c.emp.nome, c.emp.ass]);
+      y+=45;
+    }
+    else { paragrafo(rs); y+=7; }
+    ultimo=b.t;
+  });
+
+  const n=doc.getNumberOfPages();
+  for(let i=1;i<=n;i++){
+    doc.setPage(i);
+    doc.setDrawColor(...GOLD); doc.setLineWidth(.7); doc.line(ML,806.9,MR,806.9);
+    fonte(false,7.2,SLATE);
+    doc.text(c.emp.nome,ML,821.6);
+    doc.text(`Página ${i} de ${n}`,MR,821.6,{align:'right'});
+  }
+  return doc;
+}
+function nomeArquivo(){
+  const quem=(val('fantasia')||val('razao')||'cliente').replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim().slice(0,80)||'cliente';
+  return `Contrato ${CONTRATOS[atual].aba} - ${quem}.pdf`;
+}
+function aviso(t,cls){ const s=$('status'); s.textContent=t; s.className='status '+(cls||''); }
+
+$('gerar').addEventListener('click',async ()=>{
+  if(!window.jspdf){ aviso('O gerador de PDF não carregou. Recarregue a página.','bad'); return; }
+  const falta=ativos().filter(k=>!OPCIONAL.has(k)&&!val(k)).map(k=>ROTULO[k]);
+  if(CONTRATOS[atual].datas && datas.some(d=>!d)) falta.push('datas da imersão');
+  if(!total) falta.push('Valor total');
+  if(pags.length>1 && pags.reduce((a,l)=>a+l.valor,0)!==total) falta.push('soma das partes do pagamento não bate com o total');
+  const btn=$('gerar'); btn.disabled=true;
+  try{
+    const doc=montarPDF(); const nome=nomeArquivo(); const blob=doc.output('blob');
+    if(downloads){
+      await downloads.save({filename:nome, data:blob});
+    } else {
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nome; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    }
+    aviso(falta.length?`PDF gerado. Atenção: ${falta.join(', ')}.`:'PDF gerado.', falta.length?'bad':'ok');
+  }catch(err){
+    const c=err&&err.code;
+    aviso(c==='declined'?'Download cancelado.':c==='host_unavailable'?'Este app não salva arquivos. Abra o painel no navegador ou no computador.':'Não foi possível salvar o PDF aqui. Tente abrir o painel no navegador.','bad');
+  }finally{ btn.disabled=false; }
+});
+
+$('limpar').addEventListener('click',()=>{
+  document.querySelectorAll('#ficha input[data-k]').forEach(i=>i.value='');
+  Object.keys(dados).forEach(k=>delete dados[k]); restaurar();
+  datas.fill(''); document.querySelectorAll('[data-d]').forEach(i=>i.value='');
+  $('qtd').value=1; $('total').value=''; total=0; pags=[{forma:'pix',valor:0,parcelas:1}]; pagsUI();
+  aviso(''); render();
+});
+
+render();
+}
+</script>
+</body>
+</html>
