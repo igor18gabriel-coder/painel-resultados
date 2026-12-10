@@ -330,9 +330,9 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
       <div class="val num"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg></span><span data-k="vendasHoje">—</span></div></div>
     <div class="card"><div class="label">Vendas novas no mês</div>
       <div class="val num"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg></span><span data-k="vendasMes">—</span></div></div>
-    <div class="card hi" id="card-recebido-hoje"><div class="label">Recebido hoje</div>
+    <div class="card hi" id="card-recebido-hoje"><div class="label">Recebido hoje · vendas de hoje</div>
       <div class="val num"><span class="cur">R$</span><span data-k="fatHoje">—</span></div>
-      <div class="cmp">Vendas de hoje <b>R$ <span data-k="recHojeHoje">—</span></b> · Anteriores <b>R$ <span data-k="recHojeAnt">—</span></b></div>
+      <div class="cmp">Parcelas de vendas anteriores <b>R$ <span data-k="recHojeAnt">—</span></b></div>
       <div class="cmp">Faturado hoje <b>R$ <span data-k="faturadoHoje">—</span></b> · <b class="pctx"><span data-k="pctRecHoje">—</span>%</b> recolhido</div></div>
     <div class="card"><div class="label">Total recolhido até <span id="rec-ate">—</span></div>
       <div class="val num"><span class="cur">R$</span><span data-k="fatMes">—</span></div>
@@ -717,7 +717,8 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     const manualHoje = vendas.filter((v) => v.origem !== "contaazul" && v.data === dados.hoje).reduce((t, v) => t + (Number(v.valor) || 0), 0);
     resumo.recHojeHoje = (rh ? Number(rh.de_hoje) || 0 : 0) + manualHoje;
     resumo.recHojeAnt = rh ? Number(rh.anteriores) || 0 : 0;
-    if (rh) resumo.fatHoje = resumo.recHojeHoje + resumo.recHojeAnt;
+    // número grande: só o que entrou de vendas feitas hoje (parcelas antigas ficam na linha de baixo)
+    if (rh) resumo.fatHoje = resumo.recHojeHoje;
     resumo.pctRecHoje = resumo.faturadoHoje ? Math.round((resumo.recHojeHoje / resumo.faturadoHoje) * 1000) / 10 : 0;
     resumo.pctRecMes = resumo.fatTotal ? Math.round((resumo.fatMes / resumo.fatTotal) * 1000) / 10 : 0;
     const porDia = new Array(diasNoMes + 1).fill(0);
