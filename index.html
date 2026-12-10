@@ -696,6 +696,10 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     const [ano, mes, dia] = hoje.split("-").map(Number);
     const diasNoMes = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
     const diasRestantes = diasNoMes - dia;
+    // dias úteis (segunda a sexta): não trabalhamos sábado e domingo
+    const util = (d) => { const w = new Date(Date.UTC(ano, mes - 1, d)).getUTCDay(); return w !== 0 && w !== 6; };
+    let uteisMes = 0, uteisPassados = 0;
+    for (let d = 1; d <= diasNoMes; d++) if (util(d)) { uteisMes++; if (d <= dia) uteisPassados++; }
     const abertos = dados.abertos || [];
     const aberto = soma(abertos);
     // a meta é comparada com o FATURADO (vendido no mês: recebido + a receber)
@@ -708,8 +712,8 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
         + vendas.filter((v) => v.origem !== "contaazul" && v.data === dados.hoje).reduce((t, v) => t + (Number(v.valor) || 0), 0),
       vendasMes: qtd(vendas) + semPag.length, fatMes, metaMes, pctMeta: metaMes ? Math.round((fatTotal / metaMes) * 1000) / 10 : 0,
       falta, diasRestantes, porDia: falta / Math.max(diasRestantes, 1),
-      // projeção: faturado até hoje ÷ dias que passaram × dias do mês
-      projecao: (fatTotal / Math.max(dia, 1)) * diasNoMes
+      // projeção: faturado até hoje ÷ dias úteis que passaram × dias úteis do mês (sem sábado e domingo)
+      projecao: (fatTotal / Math.max(uteisPassados, 1)) * uteisMes
     };
     resumo.pctProj = metaMes ? Math.round((resumo.projecao / metaMes) * 1000) / 10 : 0;
     // recebido hoje separado: de vendas feitas hoje x de vendas feitas antes (inclusive meses anteriores)
