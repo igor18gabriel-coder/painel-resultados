@@ -696,8 +696,13 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     const [ano, mes, dia] = hoje.split("-").map(Number);
     const diasNoMes = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
     const diasRestantes = diasNoMes - dia;
-    // dias úteis (segunda a sexta): não trabalhamos sábado e domingo
-    const util = (d) => { const w = new Date(Date.UTC(ano, mes - 1, d)).getUTCDay(); return w !== 0 && w !== 6; };
+    // dias úteis (segunda a sexta): não trabalhamos sábado e domingo, nem nos feriados abaixo (mês-dia)
+    const FERIADOS = ["12-25"];
+    const util = (d) => {
+      const w = new Date(Date.UTC(ano, mes - 1, d)).getUTCDay();
+      const md = String(mes).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+      return w !== 0 && w !== 6 && !FERIADOS.includes(md);
+    };
     let uteisMes = 0, uteisPassados = 0;
     for (let d = 1; d <= diasNoMes; d++) if (util(d)) { uteisMes++; if (d <= dia) uteisPassados++; }
     const abertos = dados.abertos || [];
