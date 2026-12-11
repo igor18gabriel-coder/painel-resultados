@@ -288,14 +288,16 @@ const moeda = v => { const d=dig(v).slice(0,11); return d?(parseInt(d,10)/100).t
 const cents = v => parseInt(dig(v)||'0',10);
 
 let total=0;
-let pags=[{forma:'pix',valor:0,parcelas:1}];
+let pags=[{forma:'pix',valor:0,parcelas:1,periodo:'avista'}];
 const efetivos = () => pags.length===1 ? [{...pags[0],valor:total}] : pags;
 
+const NOMES = {pix:['Pix','via Pix'], boleto:['Boleto bancário','via boleto bancário'], cartao:['Cartão de crédito','no cartão de crédito']};
+const PERIODO = {mensal:' mensais', semanal:' semanais'};
 function descPag(l, inicio){
-  if(l.forma==='pix') return inicio?'Pix':'via Pix';
-  const cc = inicio?'Cartão de crédito':'no cartão de crédito', p=l.parcelas;
-  if(p===1) return cc+', à vista';
-  let t=`${cc}, em ${p} (${extenso(p,true)}) parcelas`;
+  const nome = NOMES[l.forma][inicio?0:1], p=l.parcelas;
+  const avista = l.forma==='cartao' ? p===1 : (l.periodo==='avista' || p<2);
+  if(avista) return nome+', à vista';
+  let t=`${nome}, em ${p} (${extenso(p,true)}) parcelas${l.forma==='cartao'?'':PERIODO[l.periodo]}`;
   if(l.valor>0){
     const base=Math.floor(l.valor/p), resto=l.valor-base*p;
     t += resto===0 ? ` de ${brl(base)}` : `, sendo a primeira de ${brl(base+resto)} e as demais de ${brl(base)}`;
@@ -323,16 +325,24 @@ function saldo(){
   if(dif===0){ el.textContent='A soma das partes confere com o valor total.'; el.className='saldo ok'; }
   else{ el.textContent=dif>0?`Falta distribuir ${brl(dif)}.`:`As partes passam do total em ${brl(-dif)}.`; el.className='saldo bad'; }
 }
+const opcoes=(a,b,sel,txt)=>Array.from({length:b-a+1},(_,k)=>k+a).map(n=>`<option value="${n}" ${n===sel?'selected':''}>${txt(n)}</option>`).join('');
 function pagsUI(){
   const multi=pags.length>1;
   $('pags').innerHTML=pags.map((l,i)=>`<div class="pay" data-i="${i}">
     <div class="payhead"><span>${multi?'Parte '+(i+1):'Forma de pagamento'}</span>${multi?`<button type="button" class="rm" data-rm="${i}">Remover</button>`:''}</div>
     <div class="seg" role="group" aria-label="Forma de pagamento">
       <button type="button" data-forma="pix" aria-pressed="${l.forma==='pix'}">Pix</button>
-      <button type="button" data-forma="cartao" aria-pressed="${l.forma==='cartao'}">Cartão de crédito</button>
+      <button type="button" data-forma="cartao" aria-pressed="${l.forma==='cartao'}">Cartão</button>
+      <button type="button" data-forma="boleto" aria-pressed="${l.forma==='boleto'}">Boleto</button>
     </div>
     ${multi?`<label for="pv${i}">Valor desta parte (R$)</label><input class="f" id="pv${i}" data-pv="${i}" inputmode="numeric" placeholder="0,00" value="${l.valor?moeda(String(l.valor)):''}">`:''}
-    ${l.forma==='cartao'?`<label for="pp${i}">Parcelas</label><select class="f" id="pp${i}" data-pp="${i}">${Array.from({length:12},(_,k)=>k+1).map(n=>`<option value="${n}" ${n===l.parcelas?'selected':''}>${n===1?'À vista (1x)':n+'x'}</option>`).join('')}</select>`:''}
+    ${l.forma==='cartao'?`<label for="pp${i}">Parcelas</label><select class="f" id="pp${i}" data-pp="${i}">${opcoes(1,12,l.parcelas,n=>n===1?'À vista (1x)':n+'x')}</select>`:`
+    <label for="pc${i}">Condição</label><select class="f" id="pc${i}" data-pc="${i}">
+      <option value="avista" ${l.periodo==='avista'?'selected':''}>À vista</option>
+      <option value="mensal" ${l.periodo==='mensal'?'selected':''}>Parcelado mensal</option>
+      <option value="semanal" ${l.periodo==='semanal'?'selected':''}>Parcelado semanal</option>
+    </select>
+    ${l.periodo!=='avista'?`<label for="pp${i}">Número de parcelas ${l.periodo==='semanal'?'semanais':'mensais'}</label><select class="f" id="pp${i}" data-pp="${i}">${opcoes(2,l.periodo==='semanal'?52:24,l.parcelas,n=>n+'x')}</select>`:''}`}
   </div>`).join('');
   saldo();
 }
@@ -340,7 +350,7 @@ $('total').addEventListener('input',e=>{ e.target.value=moeda(e.target.value); t
 $('pags').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
   const i=+b.closest('.pay').dataset.i;
-  if(b.dataset.forma){ pags[i].forma=b.dataset.forma; if(b.dataset.forma==='pix') pags[i].parcelas=1; }
+  if(b.dataset.forma && b.dataset.forma!==pags[i].forma){ pags[i].forma=b.dataset.forma; pags[i].parcelas=1; pags[i].periodo='avista'; }
   if(b.dataset.rm!==undefined){ pags.splice(i,1); }
   pagsUI(); render();
 });
@@ -351,11 +361,12 @@ $('pags').addEventListener('input',e=>{
 $('pags').addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.pp!==undefined){ pags[+t.dataset.pp].parcelas=+t.value; render(); }
+  if(t.dataset.pc!==undefined){ const l=pags[+t.dataset.pc]; l.periodo=t.value; l.parcelas=t.value==='avista'?1:Math.min(Math.max(2,l.parcelas),t.value==='semanal'?52:24); pagsUI(); render(); }
 });
 $('addPag').addEventListener('click',()=>{
   if(pags.length===1){ pags[0].valor=total; }
   const usado=pags.reduce((a,l)=>a+l.valor,0);
-  pags.push({forma:pags[pags.length-1].forma==='pix'?'cartao':'pix',valor:Math.max(0,total-usado),parcelas:1});
+  pags.push({forma:pags[pags.length-1].forma==='pix'?'cartao':'pix',valor:Math.max(0,total-usado),parcelas:1,periodo:'avista'});
   pagsUI(); render();
 });
 pagsUI();
@@ -700,7 +711,7 @@ $('limpar').addEventListener('click',()=>{
   document.querySelectorAll('#ficha input[data-k]').forEach(i=>i.value='');
   Object.keys(dados).forEach(k=>delete dados[k]); restaurar();
   datas.fill(''); document.querySelectorAll('[data-d]').forEach(i=>i.value='');
-  $('qtd').value=1; $('total').value=''; total=0; pags=[{forma:'pix',valor:0,parcelas:1}]; pagsUI();
+  $('qtd').value=1; $('total').value=''; total=0; pags=[{forma:'pix',valor:0,parcelas:1,periodo:'avista'}]; pagsUI();
   aviso(''); render();
 });
 
