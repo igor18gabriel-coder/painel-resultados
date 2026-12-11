@@ -146,7 +146,8 @@ select.f{appearance:auto;padding:0 8px}
         <label for="total">Valor total do contrato (R$)</label>
         <input class="f" id="total" inputmode="numeric" placeholder="0,00">
         <div id="pags"></div>
-        <button type="button" class="add" id="addPag">+ Dividir em outra forma de pagamento</button>
+        <button type="button" class="add" id="addPag">+ Outra condição de pagamento</button>
+        <div class="qtxt" style="color:var(--mut)">Ex.: entrada no Pix e o restante no cartão ou em parcelas semanais.</div>
         <div class="saldo" id="saldo"></div>
         <label for="f_venc">Parcelas e vencimentos <span class="opt">(opcional)</span></label>
         <input class="f" id="f_venc" data-k="venc" placeholder="Ex.: 1ª em 10/01/2027, demais todo dia 10">
@@ -288,21 +289,39 @@ const moeda = v => { const d=dig(v).slice(0,11); return d?(parseInt(d,10)/100).t
 const cents = v => parseInt(dig(v)||'0',10);
 
 let total=0;
-let pags=[{forma:'pix',valor:0,parcelas:1,periodo:'avista'}];
+const novo = forma => ({forma, valor:0, parcelas:1, periodo:'avista', modo:'qtd', vparc:0});
+let pags=[novo('pix')];
 const efetivos = () => pags.length===1 ? [{...pags[0],valor:total}] : pags;
+/* Com mais de uma condição, a última recebe sempre o restante do total */
+function resto(){ if(pags.length>1){ const outras=pags.slice(0,-1).reduce((a,l)=>a+l.valor,0); pags[pags.length-1].valor=Math.max(0,total-outras); } }
 
 const NOMES = {pix:['Pix','via Pix'], boleto:['Boleto bancário','via boleto bancário'], cartao:['Cartão de crédito','no cartão de crédito']};
 const PERIODO = {mensal:' mensais', semanal:' semanais'};
+const PERIODO1 = {mensal:'mensal', semanal:'semanal'};
+/* Parcelas definidas pelo valor de cada uma: n parcelas, a última com o que sobrar */
+function porValor(valor, vparc){ if(!(vparc>0)||!(valor>0)) return null; const n=Math.ceil(valor/vparc); return {n, ultima:valor-(n-1)*vparc}; }
 function descPag(l, inicio){
-  const nome = NOMES[l.forma][inicio?0:1], p=l.parcelas;
-  const avista = l.forma==='cartao' ? p===1 : (l.periodo==='avista' || p<2);
-  if(avista) return nome+', à vista';
-  let t=`${nome}, em ${p} (${extenso(p,true)}) parcelas${l.forma==='cartao'?'':PERIODO[l.periodo]}`;
-  if(l.valor>0){
-    const base=Math.floor(l.valor/p), resto=l.valor-base*p;
-    t += resto===0 ? ` de ${brl(base)}` : `, sendo a primeira de ${brl(base+resto)} e as demais de ${brl(base)}`;
+  const nome = NOMES[l.forma][inicio?0:1];
+  const parcelasIguais = (p, per) => {
+    let t=`${nome}, em ${p} (${extenso(p,true)}) parcelas${per}`;
+    if(l.valor>0){
+      const base=Math.floor(l.valor/p), r=l.valor-base*p;
+      t += r===0 ? ` de ${brl(base)}` : `, sendo a primeira de ${brl(base+r)} e as demais de ${brl(base)}`;
+    }
+    return t;
+  };
+  if(l.forma==='cartao') return l.parcelas===1 ? nome+', à vista' : parcelasIguais(l.parcelas,'');
+  if(l.periodo==='avista') return nome+', à vista';
+  const per=PERIODO[l.periodo];
+  if(l.modo==='valor'){
+    if(!(l.vparc>0)) return `${nome}, em parcelas${per}`;
+    const pv=porValor(l.valor,l.vparc);
+    if(!pv) return `${nome}, em parcelas${per} de ${brl(l.vparc)}`;
+    if(pv.n<=1) return nome+', à vista';
+    if(pv.ultima===l.vparc) return `${nome}, em ${pv.n} (${extenso(pv.n,true)}) parcelas${per} de ${brl(l.vparc)}`;
+    return `${nome}, em ${pv.n} (${extenso(pv.n,true)}) parcelas${per}, sendo ${pv.n-1} (${extenso(pv.n-1,true)}) de ${brl(l.vparc)} e a última de ${brl(pv.ultima)}`;
   }
-  return t;
+  return l.parcelas<2 ? nome+', à vista' : parcelasIguais(l.parcelas,per);
 }
 /* "Valor total X   Forma de pagamento Y" como no modelo */
 function valorSegs(){ return total?[{val:`${brl(total)} (${reais(total)})`}]:[{blank:'Valor total'}]; }
@@ -313,7 +332,7 @@ function formaSegs(){
   const s=[];
   ls.forEach((l,i)=>{
     s.push(`${String.fromCharCode(97+i)}) `);
-    s.push(l.valor>0?{val:`${brl(l.valor)} (${reais(l.valor)}) ${descPag(l,false)}`}:{blank:'valor da parte '+(i+1)});
+    s.push(l.valor>0?{val:`${brl(l.valor)} (${reais(l.valor)}) ${descPag(l,false)}`}:{blank:'valor da condição '+(i+1)});
     if(i<ls.length-1) s.push('; ');
   });
   return s;
@@ -321,42 +340,65 @@ function formaSegs(){
 function saldo(){
   const el=$('saldo');
   if(pags.length===1||!total){ el.textContent=''; el.className='saldo'; return; }
-  const soma=pags.reduce((a,l)=>a+l.valor,0), dif=total-soma;
-  if(dif===0){ el.textContent='A soma das partes confere com o valor total.'; el.className='saldo ok'; }
-  else{ el.textContent=dif>0?`Falta distribuir ${brl(dif)}.`:`As partes passam do total em ${brl(-dif)}.`; el.className='saldo bad'; }
+  const outras=pags.slice(0,-1).reduce((a,l)=>a+l.valor,0);
+  if(outras>total){ el.textContent=`As condições acima passam do total em ${brl(outras-total)}.`; el.className='saldo bad'; }
+  else { el.textContent=`Restante na última condição: ${brl(total-outras)}.`; el.className='saldo ok'; }
+}
+/* Texto de apoio "= 10 parcelas semanais" no modo valor da parcela */
+function infoParcelas(l){
+  const ls=efetivos(), v=ls[pags.indexOf(l)].valor, pv=porValor(v,l.vparc);
+  if(!pv) return '';
+  if(pv.n<=1) return 'Cobre o valor todo: fica à vista.';
+  return `= ${pv.n} parcelas ${l.periodo==='semanal'?'semanais':'mensais'}`+(pv.ultima!==l.vparc?` (a última de ${brl(pv.ultima)})`:'');
+}
+function atualizaCampos(){
+  const u=pags.length-1;
+  if(u>0 && $('pv'+u)) $('pv'+u).value = pags[u].valor?moeda(String(pags[u].valor)):'';
+  pags.forEach((l,i)=>{ const el=$('pi'+i); if(el) el.textContent=infoParcelas(l); });
 }
 const opcoes=(a,b,sel,txt)=>Array.from({length:b-a+1},(_,k)=>k+a).map(n=>`<option value="${n}" ${n===sel?'selected':''}>${txt(n)}</option>`).join('');
 function pagsUI(){
-  const multi=pags.length>1;
+  const multi=pags.length>1, u=pags.length-1;
   $('pags').innerHTML=pags.map((l,i)=>`<div class="pay" data-i="${i}">
-    <div class="payhead"><span>${multi?'Parte '+(i+1):'Forma de pagamento'}</span>${multi?`<button type="button" class="rm" data-rm="${i}">Remover</button>`:''}</div>
+    <div class="payhead"><span>${multi?`Condição ${i+1}${i===u?' (restante)':''}`:'Condição de pagamento'}</span>${multi?`<button type="button" class="rm" data-rm="${i}">Remover</button>`:''}</div>
     <div class="seg" role="group" aria-label="Forma de pagamento">
       <button type="button" data-forma="pix" aria-pressed="${l.forma==='pix'}">Pix</button>
       <button type="button" data-forma="cartao" aria-pressed="${l.forma==='cartao'}">Cartão</button>
       <button type="button" data-forma="boleto" aria-pressed="${l.forma==='boleto'}">Boleto</button>
     </div>
-    ${multi?`<label for="pv${i}">Valor desta parte (R$)</label><input class="f" id="pv${i}" data-pv="${i}" inputmode="numeric" placeholder="0,00" value="${l.valor?moeda(String(l.valor)):''}">`:''}
+    ${multi?(i===u
+      ?`<label for="pv${i}">Valor (restante do total)</label><input class="f" id="pv${i}" readonly tabindex="-1" style="background:var(--bg)" value="${l.valor?moeda(String(l.valor)):''}">`
+      :`<label for="pv${i}">Valor desta condição (R$)</label><input class="f" id="pv${i}" data-pv="${i}" inputmode="numeric" placeholder="0,00" value="${l.valor?moeda(String(l.valor)):''}">`):''}
     ${l.forma==='cartao'?`<label for="pp${i}">Parcelas</label><select class="f" id="pp${i}" data-pp="${i}">${opcoes(1,12,l.parcelas,n=>n===1?'À vista (1x)':n+'x')}</select>`:`
-    <label for="pc${i}">Condição</label><select class="f" id="pc${i}" data-pc="${i}">
+    <label for="pc${i}">Prazo</label><select class="f" id="pc${i}" data-pc="${i}">
       <option value="avista" ${l.periodo==='avista'?'selected':''}>À vista</option>
       <option value="mensal" ${l.periodo==='mensal'?'selected':''}>Parcelado mensal</option>
       <option value="semanal" ${l.periodo==='semanal'?'selected':''}>Parcelado semanal</option>
     </select>
-    ${l.periodo!=='avista'?`<label for="pp${i}">Número de parcelas ${l.periodo==='semanal'?'semanais':'mensais'}</label><select class="f" id="pp${i}" data-pp="${i}">${opcoes(2,l.periodo==='semanal'?52:24,l.parcelas,n=>n+'x')}</select>`:''}`}
+    ${l.periodo==='avista'?'':`
+    <div class="seg" role="group" aria-label="Definir parcelas por">
+      <button type="button" data-modo="qtd" aria-pressed="${l.modo==='qtd'}">Nº de parcelas</button>
+      <button type="button" data-modo="valor" aria-pressed="${l.modo==='valor'}">Valor da parcela</button>
+    </div>
+    ${l.modo==='qtd'
+      ?`<label for="pp${i}">Número de parcelas ${l.periodo==='semanal'?'semanais':'mensais'}</label><select class="f" id="pp${i}" data-pp="${i}">${opcoes(2,l.periodo==='semanal'?52:24,l.parcelas,n=>n+'x')}</select>`
+      :`<label for="pvp${i}">Valor de cada parcela ${PERIODO1[l.periodo]} (R$)</label><input class="f" id="pvp${i}" data-vp="${i}" inputmode="numeric" placeholder="0,00" value="${l.vparc?moeda(String(l.vparc)):''}"><div class="qtxt" id="pi${i}">${infoParcelas(l)}</div>`}`}`}
   </div>`).join('');
   saldo();
 }
-$('total').addEventListener('input',e=>{ e.target.value=moeda(e.target.value); total=cents(e.target.value); saldo(); render(); });
+$('total').addEventListener('input',e=>{ e.target.value=moeda(e.target.value); total=cents(e.target.value); resto(); atualizaCampos(); saldo(); render(); });
 $('pags').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
-  const i=+b.closest('.pay').dataset.i;
-  if(b.dataset.forma && b.dataset.forma!==pags[i].forma){ pags[i].forma=b.dataset.forma; pags[i].parcelas=1; pags[i].periodo='avista'; }
-  if(b.dataset.rm!==undefined){ pags.splice(i,1); }
+  const i=+b.closest('.pay').dataset.i, l=pags[i];
+  if(b.dataset.forma && b.dataset.forma!==l.forma){ Object.assign(l,{forma:b.dataset.forma,parcelas:1,periodo:'avista',modo:'qtd',vparc:0}); }
+  if(b.dataset.modo){ l.modo=b.dataset.modo; }
+  if(b.dataset.rm!==undefined){ pags.splice(i,1); if(pags.length===1) pags[0].valor=0; resto(); }
   pagsUI(); render();
 });
 $('pags').addEventListener('input',e=>{
   const t=e.target;
-  if(t.dataset.pv!==undefined){ e.stopPropagation(); t.value=moeda(t.value); pags[+t.dataset.pv].valor=cents(t.value); saldo(); render(); }
+  if(t.dataset.pv!==undefined){ e.stopPropagation(); t.value=moeda(t.value); pags[+t.dataset.pv].valor=cents(t.value); resto(); atualizaCampos(); saldo(); render(); }
+  if(t.dataset.vp!==undefined){ e.stopPropagation(); t.value=moeda(t.value); pags[+t.dataset.vp].vparc=cents(t.value); atualizaCampos(); render(); }
 });
 $('pags').addEventListener('change',e=>{
   const t=e.target;
@@ -364,10 +406,9 @@ $('pags').addEventListener('change',e=>{
   if(t.dataset.pc!==undefined){ const l=pags[+t.dataset.pc]; l.periodo=t.value; l.parcelas=t.value==='avista'?1:Math.min(Math.max(2,l.parcelas),t.value==='semanal'?52:24); pagsUI(); render(); }
 });
 $('addPag').addEventListener('click',()=>{
-  if(pags.length===1){ pags[0].valor=total; }
-  const usado=pags.reduce((a,l)=>a+l.valor,0);
-  pags.push({forma:pags[pags.length-1].forma==='pix'?'cartao':'pix',valor:Math.max(0,total-usado),parcelas:1,periodo:'avista'});
-  pagsUI(); render();
+  if(pags.length===1) pags[0].valor=0;
+  pags.push(novo(pags[pags.length-1].forma==='pix'?'cartao':'pix'));
+  resto(); pagsUI(); render();
 });
 pagsUI();
 
@@ -690,7 +731,8 @@ $('gerar').addEventListener('click',async ()=>{
   const falta=ativos().filter(k=>!OPCIONAL.has(k)&&!val(k)).map(k=>ROTULO[k]);
   if(CONTRATOS[atual].datas && datas.some(d=>!d)) falta.push('datas da imersão');
   if(!total) falta.push('Valor total');
-  if(pags.length>1 && pags.reduce((a,l)=>a+l.valor,0)!==total) falta.push('soma das partes do pagamento não bate com o total');
+  if(pags.length>1 && pags.reduce((a,l)=>a+l.valor,0)!==total) falta.push('as condições de pagamento passam do valor total');
+  if(efetivos().some(l=>l.forma!=='cartao'&&l.periodo!=='avista'&&l.modo==='valor'&&!(l.vparc>0))) falta.push('valor da parcela');
   const btn=$('gerar'); btn.disabled=true;
   try{
     const doc=montarPDF(); const nome=nomeArquivo(); const blob=doc.output('blob');
@@ -711,7 +753,7 @@ $('limpar').addEventListener('click',()=>{
   document.querySelectorAll('#ficha input[data-k]').forEach(i=>i.value='');
   Object.keys(dados).forEach(k=>delete dados[k]); restaurar();
   datas.fill(''); document.querySelectorAll('[data-d]').forEach(i=>i.value='');
-  $('qtd').value=1; $('total').value=''; total=0; pags=[{forma:'pix',valor:0,parcelas:1,periodo:'avista'}]; pagsUI();
+  $('qtd').value=1; $('total').value=''; total=0; pags=[novo('pix')]; pagsUI();
   aviso(''); render();
 });
 
