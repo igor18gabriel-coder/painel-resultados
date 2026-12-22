@@ -14,7 +14,7 @@ html,body{margin:0;background:#003caa}
 [hidden]{display:none!important}
 *{box-sizing:border-box}
 body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans Narrow",Roboto,"Helvetica Neue",Arial,sans-serif;font-stretch:condensed;line-height:1.2;-webkit-font-smoothing:antialiased}
-:root{--bg:#003caa;--card:#032d82;--hi:#0a5cff;--gold:#f5c400;--bar:#2f7dff;--line:rgba(255,255,255,.14);--muted:rgba(255,255,255,.74)}
+:root{--bg:#003caa;--card:#032d82;--hi:#0a5cff;--verde:#0f9a52;--gold:#f5c400;--bar:#2f7dff;--line:rgba(255,255,255,.14);--muted:rgba(255,255,255,.74)}
 .ffm{container:ffm/inline-size;min-height:100vh;padding:clamp(14px,2.2cqi,34px);max-width:1920px;margin:0 auto}
 .num{font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:-.01em}
 
@@ -47,7 +47,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
 .fat-top .val{font-size:clamp(32px,4.4cqi,76px);font-weight:800;justify-content:flex-end;line-height:1.05;color:#fff}
 .fat-top .det{font-size:clamp(12px,1.15cqi,19px);color:#fff;opacity:.9;margin-top:2px}
 .fat-top .det b{font-weight:700}
-@keyframes brilho{0%,100%{box-shadow:0 0 0 0 rgba(245,196,0,0);background:var(--hi)}50%{box-shadow:0 0 34px 8px rgba(245,196,0,.95);background:#2a74ff}}
+@keyframes brilho{0%,100%{box-shadow:0 0 0 0 rgba(245,196,0,0);background:var(--verde)}50%{box-shadow:0 0 34px 8px rgba(245,196,0,.95);background:#1fc46a}}
 .tab tr.linha-am td{border-top:2px dashed rgba(255,255,255,.28);opacity:.85}
 .tab tr.linha-am .sq small{margin-left:10px;font-size:.62em;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;line-height:1.2;border:1px solid rgba(255,255,255,.35);border-radius:999px;opacity:.8}
 .card.brilha{animation:brilho 1.1s ease-in-out infinite;outline:3px solid var(--gold);outline-offset:-3px}
@@ -57,6 +57,8 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:clamp(8px,1cqi,14px);margin-bottom:clamp(8px,1cqi,14px)}
 .card{container-type:inline-size;background:var(--card);border-radius:6px;padding:clamp(12px,6cqi,22px);min-height:clamp(96px,8.5vw,150px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px}
 .card.hi{background:var(--hi)}
+/* cartões verdes: Total faturado no mês (topo) e Recebido hoje */
+#fat-top-painel,#card-recebido-hoje{background:var(--verde)}
 .label{font-size:clamp(12px,7cqi,22px);text-transform:uppercase;letter-spacing:.02em}
 .val{font-size:clamp(24px,18cqi,72px);display:flex;align-items:center;gap:.25em;white-space:nowrap}
 .hi .val{font-size:clamp(26px,20cqi,80px)}
