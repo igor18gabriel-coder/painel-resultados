@@ -233,21 +233,58 @@ td select.falta{border-color:var(--gold);background:#fff4cf}
   const mostrar = (t) => { telas.forEach((x) => { $(x).hidden = x !== t; }); document.body.style.overflow = t === "#palco" ? "" : "auto"; encaixar(); };
   const avisar = (el, t) => { el.textContent = t; el.hidden = !t; };
 
-  const TRONO = '<svg class="trono" viewBox="70 165 164 216" aria-hidden="true">'
-    + '<path fill="#ffde00" d="M125 171.5 140.500 182 152 168l11.500 14 15-10.500-6 22h-41z"/><circle cx="152" cy="186.500" r="3.500" fill="#c7102e"/>'
-    + '<path fill="#ffde00" d="M105 275v-46c0-22 16-34 47-34s47 12 47 34v46z"/>'
+  // trono vazio (com a coroa em cima) ou com o reizinho / a rainhazinha sentados
+  const OURO = "#ffde00", PELE = "#f6c39a", CONTORNO = "#5b2a14";
+  const ROSTO = '<ellipse cx="135.500" cy="244" rx="4.600" ry="3" fill="#ff8f8f" opacity=".75"/><ellipse cx="168.500" cy="244" rx="4.600" ry="3" fill="#ff8f8f" opacity=".75"/>'
+    + '<ellipse cx="142" cy="236" rx="3.600" ry="4.800" fill="#2b1a3a"/><ellipse cx="162" cy="236" rx="3.600" ry="4.800" fill="#2b1a3a"/><circle cx="143.400" cy="234" r="1.500" fill="#fff"/><circle cx="163.400" cy="234" r="1.500" fill="#fff"/>';
+  const COROA_REI = '<path fill="' + OURO + '" stroke="#c98a00" stroke-width="1.200" stroke-linejoin="round" d="M130 214l-5-27 14 11 13-17 13 17 14-11-5 27q-22-6-44 0z"/><circle cx="125" cy="186" r="3" fill="#ff4d6d"/><circle cx="152" cy="180" r="3.500" fill="#ff4d6d"/><circle cx="179" cy="186" r="3" fill="#ff4d6d"/><circle cx="152" cy="204" r="3.300" fill="#27b3ff"/><circle cx="139.500" cy="206" r="2.200" fill="#ff4d6d"/><circle cx="164.500" cy="206" r="2.200" fill="#ff4d6d"/>';
+  const REI = '<g>'
+    // pernas e sapatos
+    + '<path stroke="#22306e" stroke-width="15" stroke-linecap="round" fill="none" d="M139 308v32M165 308v32"/><path fill="#6b3413" d="M147 340v11h-19q-3 0-3-3 0-6 8-8zM157 340v11h19q3 0 3-3 0-6-8-8z"/><path fill="' + OURO + '" d="M131 336h16v5h-16zM157 336h16v5h-16z"/>'
+    // túnica
+    + '<path fill="#2f7bff" d="M131 262q21-9 42 0l8 52q-29 8-58 0z"/><path fill="#fff" d="M147.500 262h9v55h-9z"/><path fill="#fff" d="M122.500 309q29.500 8 59 0l1 8q-30.500 8-61 0z"/><path fill="' + OURO + '" d="M127 288q25 6 50 0l1 8q-26 6-52 0z"/><rect x="146" y="288.500" width="12" height="11" rx="2.500" fill="#fff" stroke="#c98a00" stroke-width="1.500"/>'
+    // cetro, braços e mãos
+    + '<path stroke="' + OURO + '" stroke-width="4" stroke-linecap="round" d="M200 286l4-64"/><circle cx="204.500" cy="215" r="7.500" fill="#ff4d6d" stroke="' + OURO + '" stroke-width="3"/>'
+    + '<path stroke="#2f7bff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M133 270q-9 10-20 1M171 270q9 10 20 1"/><path stroke="#fff" stroke-width="14" fill="none" d="M113 271l-4-2.500M191 271l4-2.500"/><circle cx="104" cy="264" r="7" fill="' + PELE + '"/><circle cx="201" cy="264" r="7" fill="' + PELE + '"/>'
+    // gola de arminho
+    + '<path fill="#fff" d="M126 266q0-13 26-13t26 13q0 9-26 10-26-1-26-10z"/><g fill="#26305e"><circle cx="134" cy="267" r="1.700"/><circle cx="143" cy="271" r="1.700"/><circle cx="161" cy="271" r="1.700"/><circle cx="170" cy="267" r="1.700"/></g>'
+    // cabeça
+    + '<path fill="' + CONTORNO + '" d="M122 234q-4-31 30-31t30 31l-3 9h-54z"/><circle cx="124.500" cy="237" r="5.500" fill="' + PELE + '"/><circle cx="179.500" cy="237" r="5.500" fill="' + PELE + '"/><path fill="' + PELE + '" d="M126 230q0-16 26-16t26 16v6q0 24-26 24t-26-24z"/><path fill="' + CONTORNO + '" d="M125 232q-2-22 27-22t27 22q-7-3-10-10-9 6-22 4-13-1-15 0-2 5-7 6z"/>'
+    + ROSTO + '<path d="M137 228q5-3.500 9-1M158 227q5-2.500 9 1" stroke="' + CONTORNO + '" stroke-width="2.200" stroke-linecap="round" fill="none"/><path fill="#a3243b" d="M144.500 246q7.500 2.500 15 0-1.500 8-7.500 8t-7.500-8z"/>' + COROA_REI + '</g>';
+  const RAINHA = '<g>'
+    // cabelo comprido, atrás
+    + '<path fill="#7a3b16" d="M152 200q-34 0-34 36 0 16-6 30-4 11 5 15 10 3 16-4h38q6 7 16 4 9-4 5-15-6-14-6-30 0-36-34-36z"/>'
+    // sapatinhos e vestido
+    + '<path fill="#ff4d9d" d="M133 338h15v10q0 3-3 3h-13q-4 0-4-3 0-4 5-6zM171 338h-15v10q0 3 3 3h13q4 0 4-3 0-4-5-6z"/>'
+    + '<path fill="#ff7fc0" d="M139 282h26q8 14 30 36 6 8 1 21-8 7-15 0-7 7-15 0-7 7-14 0-7 7-14 0-8 7-15 0-7 7-15 0-5-13 1-21 22-22 30-36z"/><path fill="#ffc2e2" d="M145 284h14l9 57q-8 5-16 0-8 5-16 0z"/><g fill="#fff"><circle cx="152" cy="298" r="2.200"/><circle cx="152" cy="311" r="2.200"/><circle cx="152" cy="324" r="2.200"/></g>'
+    + '<path fill="#ff4d9d" d="M134 263q18-7 36 0l-4 21q-14 4-28 0z"/><path fill="' + OURO + '" d="M137.500 280q14.500 4 29 0l.5 5.500q-15 4-30 0z"/>'
+    // braços, luvas e mangas bufantes
+    + '<path stroke="' + PELE + '" stroke-width="9" stroke-linecap="round" fill="none" d="M131 270q-10 9-21 0M173 270q10 9 21 0"/><circle cx="105" cy="265.500" r="6.500" fill="' + PELE + '"/><circle cx="199" cy="265.500" r="6.500" fill="' + PELE + '"/><circle cx="131" cy="268" r="9.500" fill="#ff7fc0"/><circle cx="173" cy="268" r="9.500" fill="#ff7fc0"/>'
+    // pescoço e colar
+    + '<path fill="' + PELE + '" d="M145 252h14v11q-7 6-14 0z"/><path d="M141 262q11 9 22 0" stroke="#fff" stroke-width="3" stroke-dasharray=".1 4.200" stroke-linecap="round" fill="none"/>'
+    // cabeça
+    + '<path fill="' + PELE + '" d="M126 230q0-17 26-17t26 17v5q0 24-26 24t-26-24z"/><path fill="#7a3b16" d="M123 240q-4-32 29-32t29 32q-6-4-8-14-13 0-21-9-8 9-21 9-2 10-8 14z"/>'
+    + ROSTO + '<path d="M138.600 237.500h-4M138.800 234.500l-3.600-1.600M165.400 237.500h4M165.200 234.500l3.600-1.600" stroke="#2b1a3a" stroke-width="1.700" stroke-linecap="round"/><path d="M137.500 228q4.500-3.500 8.500-1M158 227q4-2.500 8.500 1" stroke="#7a3b16" stroke-width="1.700" stroke-linecap="round" fill="none"/><path fill="#d81e5b" d="M145.500 246q6.500 2 13 0-1.200 7.500-6.500 7.500t-6.500-7.500z"/><path fill="#ff9dbb" d="M148.500 251.300q3.500-2 7 0-1.500 2.200-3.500 2.200t-3.500-2.200z"/><g fill="#fff"><circle cx="124.500" cy="246" r="2.600"/><circle cx="179.500" cy="246" r="2.600"/></g>'
+    // tiara
+    + '<path fill="' + OURO + '" stroke="#c98a00" stroke-width="1.200" stroke-linejoin="round" d="M131 213l-3-15 11 6 5-13 8 7 8-7 5 13 11-6-3 15q-21-7-42 0z"/><path fill="#ff4d9d" d="M152 208l-5.500-5.500q-2-3.500 1.500-4.500 3-.5 4 2.200 1-2.700 4-2.200 3.500 1 1.500 4.500z"/><g fill="#fff"><circle cx="128" cy="197" r="2.600"/><circle cx="144" cy="190" r="2.600"/><circle cx="160" cy="190" r="2.600"/><circle cx="176" cy="197" r="2.600"/></g></g>';
+  const trono = (quem) => '<svg class="trono" viewBox="70 165 164 216" ' + (quem ? 'role="img" aria-label="' + (quem === "f" ? "Rainha" : "Rei") + ' no trono"' : 'aria-hidden="true"') + '>'
+    + (quem ? "" : '<path fill="' + OURO + '" d="M125 171.500 140.500 182 152 168l11.500 14 15-10.500-6 22h-41z"/><circle cx="152" cy="186.500" r="3.500" fill="#c7102e"/>')
+    + '<path fill="' + OURO + '" d="M105 275v-46c0-22 16-34 47-34s47 12 47 34v46z"/>'
     + '<path fill="#c7102e" d="M113 298v-66c0-19 11-28.500 39-28.500s39 9.500 39 28.500v66z"/>'
     + '<g stroke="#7d0a20" stroke-width="1.800" fill="none"><path d="M152 203.500V298M113 235l39 33.500 39-33.500M113 276l39-41 39 41"/></g>'
-    + '<g fill="#ffde00"><circle cx="152" cy="235" r="3.500"/><circle cx="132.500" cy="253" r="3.500"/><circle cx="171.500" cy="253" r="3.500"/><circle cx="152" cy="268.500" r="3.500"/>'
+    + '<g fill="' + OURO + '"><circle cx="152" cy="235" r="3.500"/><circle cx="132.500" cy="253" r="3.500"/><circle cx="171.500" cy="253" r="3.500"/><circle cx="152" cy="268.500" r="3.500"/>'
     + '<path d="M85 275h28v51.500H85zM191 275h28v51.500h-28zM93.500 321h117v16.500h-117zM95 337.500h15L107 367H96zM194 337.500h15l-1 29.500h-11z"/></g>'
-    + '<path fill="#e3203e" d="M81 261.500h31.500V275H81zM191.500 261.500H223V275h-31.500zM102.500 297.500h100l5 23.500h-111z"/><path fill="#c7102e" d="M73 367h158v9.500H73z"/></svg>';
+    + '<path fill="#e3203e" d="M81 261.500h31.500V275H81zM191.500 261.500H223V275h-31.500zM102.500 297.500h100l5 23.500h-111z"/><path fill="#c7102e" d="M73 367h158v9.500H73z"/>'
+    + (quem === "f" ? RAINHA : quem ? REI : "") + "</svg>";
   const COROA = '<svg viewBox="0 0 34 30" role="img" aria-label="Líder"><path fill="#0b1c90" d="M1 5l8.500 6.500L17 1l7.500 10.500L33 5l-3.500 17h-25zM4.500 25h25v3.500h-25z"/></svg>';
 
   const nome = (p) => esc(p.nome) + (p.disputa === false ? "*" : "");   // * = fora da disputa da mesa
   function lado(papel, d) {
     const S = papel === "sdr", rei = d.pessoas.find((p) => p.nome === d.rei) || null;
     const cols = S ? [["Agendou", "agendou"], ["Realizadas", "realizadas"], ["No-show", "noshow"], ["Vendas", "vendas"]] : [["Realizadas", "realizadas"], ["Vendas", "vendas"]];
-    return '<div class="rei">' + TRONO
+    // reizinho ou rainhazinha: vem do cadastro; sem cadastro, nome terminado em "a" é rainha
+    const quem = rei && (rei.genero || (/a$/i.test(rei.nome) ? "f" : "m"));
+    return '<div class="rei">' + trono(quem)
       + '<div class="tit">MESA DO REI · ' + (S ? "SDR" : "CLOSER") + '</div><div class="quem">' + esc(d.rei || "Vaga") + "</div>"
       + '<div class="tempo">' + (d.meses ? "<b>" + d.meses + "</b>" + (d.meses === 1 ? "mês" : "meses seguidos") : "") + "</div>"
       + '<div class="vals"><span>Vendido</span><b>' + int(rei && rei.vendido) + '</b><span>Recolhido</span><b class="rec">' + int(rei && rei.recolhido) + "</b></div>"
