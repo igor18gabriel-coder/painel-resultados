@@ -34,8 +34,8 @@ button,input,select{font:inherit}
 .lado>*{position:absolute;left:0;right:0}
 .rei{top:0;height:334px;background:var(--card);border:5px solid var(--gold);border-radius:20px}
 .rei svg.trono{position:absolute;left:25px;top:14px;width:164px;height:216px}
-.rei .tit{position:absolute;left:215px;top:23px;font-size:32px;font-weight:700;color:var(--gold)}
-.rei .quem{position:absolute;left:215px;top:63px;font-size:82px;line-height:84px;font-weight:700;text-transform:uppercase;white-space:nowrap;transform-origin:0 50%}
+.rei .tit{position:absolute;left:215px;top:17px;font-size:32px;font-weight:700;color:var(--gold)}
+.rei .quem{position:absolute;left:215px;top:67px;font-size:82px;line-height:84px;font-weight:700;text-transform:uppercase;white-space:nowrap;transform-origin:0 50%}
 .rei .tempo{position:absolute;left:215px;top:156px;font-size:38px;line-height:62px;font-weight:700;white-space:nowrap}
 .rei .tempo b{font-size:58px;color:var(--gold);margin-right:9px}
 .rei .vals{position:absolute;right:25px;top:23px;text-align:right}
@@ -100,8 +100,8 @@ body.pe{overflow:auto}
 .tv .lado>*{position:relative;top:auto;flex:none}
 .tv .rei{height:352px}
 .tv .rei svg.trono{left:20px;top:10px;width:176px;height:232px}
-.tv .rei .tit{left:218px;top:20px;font-size:38px}
-.tv .rei .quem{left:218px;top:62px;font-size:94px;line-height:94px}
+.tv .rei .tit{left:218px;top:12px;font-size:38px}
+.tv .rei .quem{left:218px;top:69px;font-size:94px;line-height:94px}
 .tv .rei .tempo{left:218px;top:164px;font-size:43px;line-height:72px}
 .tv .rei .tempo b{font-size:68px}
 .tv .rei .vals{right:22px;top:16px}
@@ -243,6 +243,7 @@ td select.falta{border-color:var(--gold);background:#fff4cf}
     + '<path fill="#e3203e" d="M81 261.500h31.500V275H81zM191.500 261.500H223V275h-31.500zM102.500 297.500h100l5 23.500h-111z"/><path fill="#c7102e" d="M73 367h158v9.500H73z"/></svg>';
   const COROA = '<svg viewBox="0 0 34 30" role="img" aria-label="Líder"><path fill="#0b1c90" d="M1 5l8.500 6.500L17 1l7.500 10.500L33 5l-3.500 17h-25zM4.500 25h25v3.500h-25z"/></svg>';
 
+  const nome = (p) => esc(p.nome) + (p.disputa === false ? "*" : "");   // * = fora da disputa da mesa
   function lado(papel, d) {
     const S = papel === "sdr", rei = d.pessoas.find((p) => p.nome === d.rei) || null;
     const cols = S ? [["Agendou", "agendou"], ["Realizadas", "realizadas"], ["No-show", "noshow"], ["Vendas", "vendas"]] : [["Realizadas", "realizadas"], ["Vendas", "vendas"]];
@@ -252,10 +253,10 @@ td select.falta{border-color:var(--gold);background:#fff4cf}
       + '<div class="vals"><span>Vendido</span><b>' + int(rei && rei.vendido) + '</b><span>Recolhido</span><b class="rec">' + int(rei && rei.recolhido) + "</b></div>"
       + '<div class="faixas"><span>Comissão</span>' + d.faixas.map((f, i) => '<i class="' + (i < d.faixa ? "ok" : i === d.faixa ? "prox" : "") + '">' + pct(f) + "</i>").join("") + "</div></div>"
       + '<div class="quadro"><div class="lin cab"><span class="pap">' + (S ? "SDR" : "CLOSER") + "</span>" + cols.map((c) => "<span>" + c[0] + "</span>").join("") + "<span>Vendido</span><span>Recolhido</span></div>"
-      + d.pessoas.map((p) => { const l = p.pos === 1 && p.recolhido > 0; return '<div class="lin p' + (l ? " lider" : "") + '"><span class="pos">' + (l ? COROA : p.pos + "º") + "</span><span>" + esc(p.nome) + "</span>"
+      + d.pessoas.map((p) => { const l = p.pos === 1 && p.recolhido > 0; return '<div class="lin p' + (l ? " lider" : "") + '"><span class="pos">' + (l ? COROA : p.disputa === false ? "" : p.pos + "º") + "</span><span>" + nome(p) + "</span>"
         + cols.map((c) => "<span>" + int(p[c[1]]) + "</span>").join("") + "<span>" + int(p.vendido) + '</span><span class="rec">' + int(p.recolhido) + "</span></div>"; }).join("") + "</div>"
       + '<div class="mais"><h2><b>COMISSÃO A MAIS</b> · após as 18h e fim de semana</h2><ul>'
-      + d.pessoas.map((p) => '<li class="' + (Math.round(p.comissao_mais) ? "" : "zero") + '">' + esc(p.nome) + "<div><small>R$</small>" + int(p.comissao_mais) + "</div></li>").join("") + "</ul></div>";
+      + d.pessoas.map((p) => '<li class="' + (Math.round(p.comissao_mais) ? "" : "zero") + '">' + nome(p) + "<div><small>R$</small>" + int(p.comissao_mais) + "</div></li>").join("") + "</ul></div>";
   }
 
   function relogio() {
