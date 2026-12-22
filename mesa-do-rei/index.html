@@ -67,7 +67,7 @@ button,input,select{font:inherit}
 .mais h2{margin:0;font-size:24px;line-height:27px;font-weight:400}
 .mais h2 b{color:var(--gold)}
 .mais ul{list-style:none;margin:3px 20px 0;padding:0;display:flex}
-.mais li{flex:1;font-size:25px;line-height:28px}
+.mais li{flex:1;min-width:0;font-size:25px;line-height:28px}
 .mais li div{font-size:66px;line-height:74px;font-weight:700;white-space:nowrap}
 .mais li small{font-size:31px;margin-right:16px}
 .mais li.zero div{color:#b5e6c6}
@@ -85,6 +85,51 @@ button,input,select{font:inherit}
 .pe .rodape{top:auto;bottom:0;height:auto;padding:0 0 14px;flex-wrap:wrap;gap:8px 26px;font-size:26px}
 .pe .rodape button{font-size:26px}
 body.pe{overflow:auto}
+
+/* Modo TV (55 polegadas): mesma tela, letras maiores, sem botões e ocupando a altura toda */
+.barra-tv,.alerta-tv{display:none}
+.tv #palco{height:var(--H)}
+.tv .rodape{display:none}
+.tv .emblema{left:28px;top:18px;width:83px;height:97px}
+.tv .nome{left:126px;top:38px;width:168px;height:56px}
+.tv .mes{top:14px;font-size:106px}
+.tv .hoje{right:28px;top:14px;font-size:32px}
+.tv .hoje b{font-size:62px;line-height:64px}
+.tv .lado{width:922px;top:128px;height:calc(var(--H) - 150px);display:flex;flex-direction:column;gap:14px}
+.tv #sdr{left:28px}.tv #closer{left:970px}
+.tv .lado>*{position:relative;top:auto;flex:none}
+.tv .rei{height:352px}
+.tv .rei svg.trono{left:20px;top:10px;width:176px;height:232px}
+.tv .rei .tit{left:218px;top:20px;font-size:38px}
+.tv .rei .quem{left:218px;top:62px;font-size:94px;line-height:94px}
+.tv .rei .tempo{left:218px;top:164px;font-size:43px;line-height:72px}
+.tv .rei .tempo b{font-size:68px}
+.tv .rei .vals{right:22px;top:16px}
+.tv .rei .vals span{font-size:31px;line-height:34px}
+.tv .rei .vals b{font-size:72px;line-height:72px;margin-bottom:6px}
+.tv .faixas{left:22px;right:22px;top:258px;height:70px;gap:9px}
+.tv .faixas span{flex:0 0 126px;font-size:31px}
+.tv .faixas i{flex:1 1 0;min-width:0;height:70px;font-size:43px}
+.tv .quadro{flex:1 1 0;min-height:0;padding:0 10px 8px}
+.tv .lin{font-size:42px;padding:0 12px}
+.tv #sdr .lin{grid-template-columns:44px minmax(0,1fr) 92px 116px 98px 84px 154px 132px;font-size:40px}
+.tv #sdr .lin.cab{font-size:25px}
+.tv #closer .lin{grid-template-columns:46px minmax(0,1fr) 160px 140px 185px 160px}
+.tv .lin.cab{height:56px;font-size:26px}
+.tv .lin.cab .pap{font-size:38px}
+.tv .lin svg{margin-left:0}
+.tv .mais{height:172px;padding-top:12px}
+.tv .mais h2{font-size:29px;line-height:32px}
+.tv .mais ul{margin:3px 12px 0}
+.tv .mais li{font-size:31px;line-height:34px}
+.tv .mais li div{font-size:76px;line-height:80px}
+.tv .mais li small{font-size:35px;margin-right:10px}
+.tv.parada,.tv.parada *{cursor:none!important}
+.tv .alerta-tv:not(:empty){display:block;color:var(--gold);font-weight:700}
+.tv .alerta-tv:not(:empty)+#dia{display:none}
+.tv.barra .barra-tv{display:flex;gap:1.6vh;position:fixed;left:50%;bottom:3vh;transform:translateX(-50%);background:#071463;padding:1.6vh;border-radius:1.6vh;box-shadow:0 1vh 4vh #0009}
+.barra-tv button{border:0;border-radius:1vh;background:var(--card);color:#fff;font-weight:700;font-size:3.2vh;padding:1.6vh 3vh;cursor:pointer;white-space:nowrap}
+.barra-tv button:focus{outline:none;background:var(--gold);color:var(--ink)}
 
 /* Entrada */
 .tela{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:var(--bg);overflow:auto}
@@ -120,11 +165,12 @@ td select.falta{border-color:var(--gold);background:#fff4cf}
   <img class="emblema" src="emblema.png" alt="UNIFM">
   <img class="nome" src="nome.png" alt="Universidade Fastfood Milionário">
   <div class="mes" id="mes"></div>
-  <div class="hoje"><span id="dia"></span><b id="hora"></b></div>
+  <div class="hoje"><span class="alerta-tv" id="alerta-tv" role="status"></span><span id="dia"></span><b id="hora"></b></div>
   <section class="lado" id="sdr" aria-label="SDR"></section>
   <section class="lado" id="closer" aria-label="Closer"></section>
-  <footer class="rodape"><span id="estado"></span><span id="falta" hidden></span><button type="button" id="abrir-ajustes">Ajustes</button></footer>
+  <footer class="rodape"><span id="estado"></span><span id="falta" hidden></span><button type="button" id="abrir-tv">Modo TV</button><button type="button" id="abrir-ajustes">Ajustes</button></footer>
 </main>
+<div class="barra-tv" id="barra-tv"><button type="button" id="tv-cheia">Tela cheia</button><button type="button" id="tv-sair">Sair do modo TV</button></div>
 
 <div class="tela" id="login" hidden>
   <form class="caixa" id="form-login">
@@ -177,6 +223,9 @@ td select.falta{border-color:var(--gold);background:#fff4cf}
     } catch (e) { return { ok: false, erro: "rede" }; }
   }
 
+  const CHAVE_TV = "mesa_rei_tv";
+  let tv = location.hash === "#tv";
+  try { tv = tv || localStorage.getItem(CHAVE_TV) === "1"; } catch (e) {}
   let senha = null, senhaGestao = null, dados = null, mes = null, pedido = 0;
   const lerSenha = () => { try { return localStorage.getItem(CHAVE) || sessionStorage.getItem(CHAVE); } catch (e) { return null; } };
   const guardar = (s, fixa) => { try { localStorage.removeItem(CHAVE); sessionStorage.removeItem(CHAVE); if (s) (fixa ? localStorage : sessionStorage).setItem(CHAVE, s); } catch (e) {} };
@@ -218,13 +267,16 @@ td select.falta{border-color:var(--gold);background:#fff4cf}
   const hhmm = (d) => new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(d);
 
   function encaixar() {
-    const w = innerWidth, h = innerHeight, pe = w < h, W = pe ? 988 : 1920, H = pe ? 2180 : 1080;
-    document.body.classList.toggle("pe", pe);
-    const p = $("#palco"); p.style.height = H + "px";
+    const w = innerWidth, h = innerHeight, pe = w < h && !tv, W = pe ? 988 : 1920;
+    // no modo TV a altura acompanha a tela (a barra do navegador da TV não deixa faixas sobrando)
+    const H = pe ? 2180 : tv ? Math.round(Math.min(1200, Math.max(1000, 1920 * h / w))) : 1080;
+    document.body.classList.toggle("pe", pe); document.body.classList.toggle("tv", tv && !$("#palco").hidden);
+    const p = $("#palco"); p.style.height = H + "px"; p.style.setProperty("--H", H + "px");
     const k = pe ? w / W : Math.min(w / W, h / H);
     p.style.transform = "translate(" + (w - W * k) / 2 + "px," + (pe ? 0 : (h - H * k) / 2) + "px) scale(" + k + ")";
     p.style.marginBottom = pe ? (H * k - H) + "px" : "";
     document.querySelectorAll(".quem").forEach((q) => { q.style.transform = ""; const m = 430; if (q.scrollWidth > m) q.style.transform = "scale(" + m / q.scrollWidth + ")"; });
+    document.querySelectorAll(".mais li div").forEach((d) => { d.style.fontSize = ""; const m = d.clientWidth - 26, c = d.scrollWidth; if (c > d.clientWidth - 14) d.style.fontSize = parseFloat(getComputedStyle(d).fontSize) * m / c + "px"; });
   }
 
   let ultima = null;
@@ -237,6 +289,7 @@ td select.falta{border-color:var(--gold);background:#fff4cf}
     situacao(false); encaixar();
   }
   function situacao(falhou) {
+    $("#alerta-tv").textContent = falhou ? "Sem conexão desde " + hhmm(ultima) : "";
     const e = $("#estado"); e.className = falhou ? "erro" : "";
     e.textContent = falhou ? "Sem conexão · números de " + hhmm(ultima) : "Clint e Conta Azul · atualizado às " + hhmm(ultima);
   }
@@ -264,6 +317,7 @@ td select.falta{border-color:var(--gold);background:#fff4cf}
 
   // setas do teclado ou do controle da TV: meses anteriores
   addEventListener("keydown", (ev) => {
+    if (document.body.classList.contains("barra")) return;            // com a barra aberta as setas trocam de botão
     if ($("#palco").hidden || !dados || (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight")) return;
     const [a, m] = dados.mes.split("-").map(Number), d = new Date(Date.UTC(a, m - 1 + (ev.key === "ArrowLeft" ? -1 : 1), 1)), novo = d.toISOString().slice(0, 7);
     if (novo < dados.mes_inicio || novo > dados.mes_atual) return;
@@ -306,6 +360,38 @@ td select.falta{border-color:var(--gold);background:#fff4cf}
   });
 
   // ---------- TV ----------
+  let some = null, parar = null;
+  const cheia = () => { const el = document.documentElement; if (!document.fullscreenElement && el.requestFullscreen) return el.requestFullscreen().catch(() => {}); };
+  function modoTV(liga) {
+    tv = liga; fecharBarra();
+    try { liga ? localStorage.setItem(CHAVE_TV, "1") : localStorage.removeItem(CHAVE_TV); } catch (e) {}
+    history.replaceState(null, "", location.pathname + location.search + (liga ? "#tv" : ""));
+    if (liga) { cheia(); manterAcesa(); ponteiro(); } else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    encaixar();
+  }
+  function abrirBarra() {
+    document.body.classList.add("barra"); $("#tv-cheia").hidden = !!document.fullscreenElement || !document.documentElement.requestFullscreen;
+    ($("#tv-cheia").hidden ? $("#tv-sair") : $("#tv-cheia")).focus(); adiarBarra();
+  }
+  const adiarBarra = () => { clearTimeout(some); some = setTimeout(fecharBarra, 6000); };
+  function fecharBarra() { clearTimeout(some); document.body.classList.remove("barra"); if (document.activeElement) document.activeElement.blur(); }
+  const naTV = () => document.body.classList.contains("tv");
+  // esconde o ponteiro quando ele fica parado
+  function ponteiro() { document.body.classList.remove("parada"); clearTimeout(parar); parar = setTimeout(() => document.body.classList.add("parada"), 3000); }
+  addEventListener("mousemove", ponteiro);
+  $("#abrir-tv").addEventListener("click", (ev) => { ev.stopPropagation(); modoTV(true); });
+  $("#tv-sair").addEventListener("click", (ev) => { ev.stopPropagation(); modoTV(false); });
+  $("#tv-cheia").addEventListener("click", (ev) => { ev.stopPropagation(); cheia(); fecharBarra(); });
+  document.addEventListener("click", () => { if (naTV()) document.body.classList.contains("barra") ? fecharBarra() : abrirBarra(); });
+  // controle remoto: OK abre os botões; com eles abertos, as setas escolhem e OK confirma
+  addEventListener("keydown", (ev) => {
+    if (!naTV()) return;
+    if (!document.body.classList.contains("barra")) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); abrirBarra(); } return; }
+    adiarBarra();
+    if (ev.key === "Escape") fecharBarra();
+    else if (/^Arrow/.test(ev.key)) { ev.preventDefault(); const b = [...document.querySelectorAll("#barra-tv button")].filter((x) => !x.hidden); (b[(b.indexOf(document.activeElement) + 1) % b.length] || b[0]).focus(); }
+  });
+  addEventListener("hashchange", () => { if (location.hash === "#tv" && !tv) modoTV(true); });
   async function manterAcesa() { try { if ("wakeLock" in navigator && document.visibilityState === "visible") await navigator.wakeLock.request("screen"); } catch (e) {} }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { manterAcesa(); if (senha && !$("#palco").hidden) carregar(); } });
   addEventListener("resize", encaixar);
