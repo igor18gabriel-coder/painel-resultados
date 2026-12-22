@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0039be">
+<meta name="theme-color" content="#0b2bd6">
 <meta name="robots" content="noindex">
 <title>Mesa do Rei — Universidade Fastfood Milionário</title>
 <link rel="icon" href="../logo-unifm.png">
@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;600;700&display=swap">
 <style>
-:root{--bg:#0039be;--card:#0039be;--dark:#01114c;--gold:#ff9a00;--green:#09753b;--ink:#01114c;--pale:#c5d0ff;--line:#2a47a8}
+:root{--bg:#0b2bd6;--card:#1338e9;--dark:#0b1c90;--gold:#ffde00;--green:#09753b;--ink:#0f1a4a;--pale:#c5d0ff;--line:#3546bc}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;background:var(--bg)}
@@ -65,7 +65,7 @@ button,input,select{font:inherit}
 
 .mais{top:714px;height:158px;background:var(--green);border-radius:20px;text-align:center;padding-top:14px}
 .mais h2{margin:0;font-size:24px;line-height:27px;font-weight:400}
-.mais h2 b{color:#fff}
+.mais h2 b{color:var(--gold)}
 .mais ul{list-style:none;margin:3px 20px 0;padding:0;display:flex}
 .mais li{flex:1;min-width:0;font-size:25px;line-height:28px}
 .mais li div{font-size:66px;line-height:74px;font-weight:700;white-space:nowrap}
@@ -127,8 +127,8 @@ body.pe{overflow:auto}
 .tv.parada,.tv.parada *{cursor:none!important}
 .tv .alerta-tv:not(:empty){display:block;color:var(--gold);font-weight:700}
 .tv .alerta-tv:not(:empty)+#dia{display:none}
-.tv.barra .barra-tv{display:flex;gap:1.6vh;position:fixed;left:50%;bottom:3vh;transform:translateX(-50%);background:#01114c;padding:1.6vh;border-radius:1.6vh;box-shadow:0 1vh 4vh #0009}
-.barra-tv button{border:0;border-radius:1vh;background:var(--bg);color:#fff;font-weight:700;font-size:3.2vh;padding:1.6vh 3vh;cursor:pointer;white-space:nowrap}
+.tv.barra .barra-tv{display:flex;gap:1.6vh;position:fixed;left:50%;bottom:3vh;transform:translateX(-50%);background:#071463;padding:1.6vh;border-radius:1.6vh;box-shadow:0 1vh 4vh #0009}
+.barra-tv button{border:0;border-radius:1vh;background:var(--card);color:#fff;font-weight:700;font-size:3.2vh;padding:1.6vh 3vh;cursor:pointer;white-space:nowrap}
 .barra-tv button:focus{outline:none;background:var(--gold);color:var(--ink)}
 
 /* Entrada */
@@ -234,14 +234,14 @@ td select.falta{border-color:var(--gold);background:#fff4cf}
   const avisar = (el, t) => { el.textContent = t; el.hidden = !t; };
 
   const TRONO = '<svg class="trono" viewBox="70 165 164 216" aria-hidden="true">'
-    + '<path fill="#ff9a00" d="M125 171.5 140.500 182 152 168l11.500 14 15-10.500-6 22h-41z"/><circle cx="152" cy="186.500" r="3.500" fill="#c7102e"/>'
-    + '<path fill="#ff9a00" d="M105 275v-46c0-22 16-34 47-34s47 12 47 34v46z"/>'
+    + '<path fill="#ffde00" d="M125 171.5 140.500 182 152 168l11.500 14 15-10.500-6 22h-41z"/><circle cx="152" cy="186.500" r="3.500" fill="#c7102e"/>'
+    + '<path fill="#ffde00" d="M105 275v-46c0-22 16-34 47-34s47 12 47 34v46z"/>'
     + '<path fill="#c7102e" d="M113 298v-66c0-19 11-28.500 39-28.500s39 9.500 39 28.500v66z"/>'
     + '<g stroke="#7d0a20" stroke-width="1.800" fill="none"><path d="M152 203.500V298M113 235l39 33.500 39-33.500M113 276l39-41 39 41"/></g>'
-    + '<g fill="#ff9a00"><circle cx="152" cy="235" r="3.500"/><circle cx="132.500" cy="253" r="3.500"/><circle cx="171.500" cy="253" r="3.500"/><circle cx="152" cy="268.500" r="3.500"/>'
+    + '<g fill="#ffde00"><circle cx="152" cy="235" r="3.500"/><circle cx="132.500" cy="253" r="3.500"/><circle cx="171.500" cy="253" r="3.500"/><circle cx="152" cy="268.500" r="3.500"/>'
     + '<path d="M85 275h28v51.500H85zM191 275h28v51.500h-28zM93.500 321h117v16.500h-117zM95 337.500h15L107 367H96zM194 337.500h15l-1 29.500h-11z"/></g>'
     + '<path fill="#e3203e" d="M81 261.500h31.500V275H81zM191.500 261.500H223V275h-31.500zM102.500 297.500h100l5 23.500h-111z"/><path fill="#c7102e" d="M73 367h158v9.500H73z"/></svg>';
-  const COROA = '<svg viewBox="0 0 34 30" role="img" aria-label="Líder"><path fill="#01114c" d="M1 5l8.500 6.500L17 1l7.500 10.500L33 5l-3.500 17h-25zM4.500 25h25v3.500h-25z"/></svg>';
+  const COROA = '<svg viewBox="0 0 34 30" role="img" aria-label="Líder"><path fill="#0b1c90" d="M1 5l8.500 6.500L17 1l7.500 10.500L33 5l-3.500 17h-25zM4.500 25h25v3.500h-25z"/></svg>';
 
   const nome = (p) => esc(p.nome) + (p.disputa === false ? "*" : "");   // * = fora da disputa da mesa
   function lado(papel, d) {
