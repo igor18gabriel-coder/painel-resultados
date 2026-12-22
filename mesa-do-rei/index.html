@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2bd6">
+<meta name="robots" content="noindex">
+<title>Mesa do Rei — Universidade Fastfood Milionário</title>
+<link rel="icon" href="../logo-unifm.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#0b2bd6;--card:#1338e9;--dark:#0b1c90;--gold:#ffcf3f;--green:#09753b;--ink:#0f1a4a;--pale:#c5d0ff;--line:#3546bc}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg)}
+body{color:#fff;font-family:"Roboto Condensed",Roboto,"Arial Narrow","Liberation Sans Narrow",Arial,sans-serif;font-stretch:condensed;line-height:1;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* Palco 1920x1080, ampliado ou reduzido para caber na tela */
+#palco{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+#palco>*{position:absolute}
+.emblema{left:40px;top:22px;width:92px;height:108px}
+.nome{left:146px;top:47px;width:146px;height:48px}
+.mes{left:300px;right:300px;top:22px;text-align:center;font-size:103px;font-weight:700;line-height:108px;white-space:nowrap}
+.mes b{color:var(--gold);text-transform:uppercase}
+.hoje{right:40px;top:40px;text-align:right;font-size:28px;line-height:36px}
+.hoje b{display:block}
+
+.lado{width:908px;top:146px;height:872px}
+#sdr{left:40px}#closer{left:972px}
+.lado>*{position:absolute;left:0;right:0}
+.rei{top:0;height:334px;background:var(--card);border:5px solid var(--gold);border-radius:20px}
+.rei svg.trono{position:absolute;left:25px;top:14px;width:164px;height:216px}
+.rei .tit{position:absolute;left:215px;top:23px;font-size:32px;font-weight:700;color:var(--gold)}
+.rei .quem{position:absolute;left:215px;top:63px;font-size:82px;line-height:84px;font-weight:700;text-transform:uppercase;white-space:nowrap;transform-origin:0 50%}
+.rei .tempo{position:absolute;left:215px;top:156px;font-size:38px;line-height:62px;font-weight:700;white-space:nowrap}
+.rei .tempo b{font-size:58px;color:var(--gold);margin-right:9px}
+.rei .vals{position:absolute;right:25px;top:23px;text-align:right}
+.rei .vals span{display:block;font-size:26px;line-height:30px;color:var(--pale)}
+.rei .vals b{display:block;font-size:60px;line-height:64px;margin-bottom:10px;font-weight:700}
+.rei .vals b.rec{color:var(--gold)}
+.faixas{position:absolute;left:25px;right:25px;top:243px;height:64px;display:flex;gap:10px;align-items:center}
+.faixas span{flex:0 0 113px;font-size:26px;color:var(--pale)}
+.faixas i{flex:0 0 137px;height:64px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:37px;background:var(--dark);color:var(--pale)}
+.faixas i.ok{background:var(--gold);color:var(--ink)}
+.faixas i.prox{background:none;border:4px solid var(--gold);color:var(--gold)}
+
+.quadro{top:350px;height:348px;background:var(--dark);border-radius:20px;padding:0 14px 8px;display:flex;flex-direction:column}
+.lin{display:grid;align-items:center;padding:0 16px;font-size:37px;font-weight:700;text-align:right;white-space:nowrap}
+#sdr .lin{grid-template-columns:50px minmax(0,1fr) 104px 114px 97px 79px 141px 133px}
+#closer .lin{grid-template-columns:50px minmax(0,1fr) 150px 132px 167px 151px}
+.lin.cab .pap,.lin.p>:nth-child(1),.lin.p>:nth-child(2){text-align:left}
+.lin.cab{height:52px;padding-top:8px;font-size:22.5px;font-weight:400;color:var(--pale);flex:none}
+.lin.cab .pap{grid-column:1/3;font-size:34px;font-weight:700;color:#fff}
+.lin.p{flex:1;border-top:1px solid var(--line)}
+.lin.p:nth-child(2),.lin.lider+.lin.p{border-top-color:transparent}
+.lin.lider{background:var(--gold);color:var(--ink);border-radius:12px;border-color:transparent}
+.lin .pos{color:var(--pale)}
+.lin .rec{color:var(--gold)}
+.lin.lider .rec{color:inherit}
+.lin svg{width:34px;height:30px;display:block;margin-left:2px}
+
+.mais{top:714px;height:158px;background:var(--green);border-radius:20px;text-align:center;padding-top:14px}
+.mais h2{margin:0;font-size:24px;line-height:27px;font-weight:400}
+.mais h2 b{color:var(--gold)}
+.mais ul{list-style:none;margin:3px 20px 0;padding:0;display:flex}
+.mais li{flex:1;font-size:25px;line-height:28px}
+.mais li div{font-size:66px;line-height:74px;font-weight:700;white-space:nowrap}
+.mais li small{font-size:31px;margin-right:16px}
+.mais li.zero div{color:#b5e6c6}
+
+.rodape{left:40px;right:40px;top:1036px;height:36px;display:flex;justify-content:center;align-items:center;gap:26px;font-size:19px;color:var(--pale)}
+.rodape button{background:none;border:1px solid var(--line);border-radius:8px;color:var(--pale);font-size:18px;padding:5px 14px;cursor:pointer}
+.rodape button:hover{color:#fff;border-color:#fff}
+.rodape .erro{color:var(--gold);font-weight:700}
+
+/* Celular em pé: uma coluna */
+.pe #palco{width:988px}
+.pe .mes{left:0;right:0;top:150px}
+.pe .lado{left:40px!important;top:280px}
+.pe #closer{top:1174px;left:40px!important}
+.pe .rodape{top:auto;bottom:0;height:auto;padding:0 0 14px;flex-wrap:wrap;gap:8px 26px;font-size:26px}
+.pe .rodape button{font-size:26px}
+body.pe{overflow:auto}
+
+/* Entrada */
+.tela{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:var(--bg);overflow:auto}
+.caixa{width:min(400px,100%);background:var(--dark);border-radius:16px;padding:28px 24px;display:grid;gap:16px;font-size:18px;line-height:1.3}
+.caixa h1{margin:0;font-size:28px;text-align:center;color:var(--gold)}
+.caixa p{margin:0;color:var(--pale);text-align:center}
+.caixa label{display:grid;gap:6px;color:var(--pale)}
+.caixa input[type=password]{height:48px;border:0;border-radius:8px;padding:0 14px;font-size:18px;color:var(--ink);width:100%}
+.caixa .chk{display:flex;align-items:center;gap:10px}
+.caixa .chk input{width:20px;height:20px}
+.btn{min-height:48px;border:0;border-radius:8px;background:var(--gold);color:var(--ink);font-weight:700;font-size:19px;cursor:pointer;padding:0 20px}
+.btn:disabled{opacity:.6}
+.caixa .msg{color:var(--gold);text-align:center}
+
+/* Ajustes */
+#ajustes{display:block;place-items:normal;padding:24px clamp(14px,3vw,40px);line-height:1.3;font-size:18px}
+.aj-top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:8px}
+.aj-top h1{margin:0;font-size:30px;color:var(--gold);flex:1 1 300px}
+#ajustes>p{margin:0 0 16px;color:var(--pale);max-width:90ch}
+.rol{overflow-x:auto;background:var(--dark);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:1080px;font-size:17px}
+th,td{text-align:left;padding:10px 12px;border-top:1px solid var(--line);vertical-align:middle}
+th{border:0;color:var(--pale);font-weight:400}
+td.n,th.n{text-align:right;white-space:nowrap}
+td small{color:var(--pale);display:block;font-size:15px}
+td select{height:42px;border-radius:8px;border:2px solid transparent;background:#fff;color:var(--ink);padding:0 8px;min-width:150px;font-size:16px}
+td select.falta{border-color:var(--gold);background:#fff4cf}
+</style>
+</head>
+<body>
+
+<main id="palco" hidden>
+  <img class="emblema" src="emblema.png" alt="UNIFM">
+  <img class="nome" src="nome.png" alt="Universidade Fastfood Milionário">
+  <div class="mes" id="mes"></div>
+  <div class="hoje"><span id="dia"></span><b id="hora"></b></div>
+  <section class="lado" id="sdr" aria-label="SDR"></section>
+  <section class="lado" id="closer" aria-label="Closer"></section>
+  <footer class="rodape"><span id="estado"></span><span id="falta" hidden></span><button type="button" id="abrir-ajustes">Ajustes</button></footer>
+</main>
+
+<div class="tela" id="login" hidden>
+  <form class="caixa" id="form-login">
+    <h1>Mesa do Rei</h1>
+    <p>Use a mesma senha do Painel de Resultados.</p>
+    <label>Senha<input type="password" name="senha" required autocomplete="current-password"></label>
+    <label class="chk"><input type="checkbox" name="lembrar" checked>Lembrar neste aparelho</label>
+    <button class="btn">Entrar</button>
+    <p class="msg" id="login-msg" role="alert" hidden></p>
+  </form>
+</div>
+
+<div class="tela" id="gestao" hidden>
+  <form class="caixa" id="form-gestao">
+    <h1>Ajustes</h1>
+    <p>Só a senha de administrador do Painel de Resultados abre esta parte.</p>
+    <label>Senha de administrador<input type="password" name="senha" required autocomplete="off"></label>
+    <button class="btn">Abrir</button>
+    <button class="btn" type="button" id="gestao-voltar" style="background:none;color:#fff;border:1px solid var(--line)">Voltar ao painel</button>
+    <p class="msg" id="gestao-msg" role="alert" hidden></p>
+  </form>
+</div>
+
+<div class="tela" id="ajustes" hidden>
+  <div class="aj-top"><h1 id="aj-tit"></h1><button class="btn" type="button" id="aj-voltar">Voltar ao painel</button></div>
+  <p>Cada linha é uma venda do Conta Azul. O SDR vem da reunião no Clint; onde não foi possível achar, escolha aqui. O que você escolher vale mais que o automático e é salvo na hora. <span id="aj-msg" role="status" style="color:var(--gold)"></span></p>
+  <div class="rol"><table><thead><tr><th>Dia</th><th>Cliente</th><th>Reunião ligada</th><th class="n">Vendido</th><th class="n">Recolhido</th><th>SDR</th><th>Closer</th><th>Após 18h ou fim de semana</th></tr></thead><tbody id="aj-corpo"></tbody></table></div>
+</div>
+
+<script>
+(function () {
+  const SB_URL = "https://dqdlnywyiiuaeqvpkuek.supabase.co";
+  const SB_KEY = "sb_publishable_I0FQ1IXsOipjv14n1EXlaQ_oZrHVd7o";
+  const CHAVE = "unifm_painel_senha";       // a mesma do Painel de Resultados: quem já entrou lá entra direto
+  const TZ = "America/Sao_Paulo", ATUALIZA_MS = 30000;
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const int = (v) => Math.round(Number(v) || 0).toLocaleString("pt-BR");
+  const pct = (v) => Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
+  const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+  const nomeMes = (m) => MESES[Number(m.slice(5)) - 1];
+  const ERROS = { senha_incorreta: "Senha incorreta.", bloqueado: "Muitas tentativas erradas. Aguarde 15 minutos e tente de novo.", rede: "Sem conexão. Tente de novo em instantes.", dados_invalidos: "Não foi possível salvar essa escolha." };
+  const erro = (r) => ERROS[r && r.erro] || "Não foi possível concluir. Tente de novo.";
+
+  async function rpc(fn, args) {
+    try {
+      const r = await fetch(SB_URL + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify(args) });
+      const j = await r.json();
+      return r.ok ? j : { ok: false, erro: "servidor" };
+    } catch (e) { return { ok: false, erro: "rede" }; }
+  }
+
+  let senha = null, senhaGestao = null, dados = null, mes = null, pedido = 0;
+  const lerSenha = () => { try { return localStorage.getItem(CHAVE) || sessionStorage.getItem(CHAVE); } catch (e) { return null; } };
+  const guardar = (s, fixa) => { try { localStorage.removeItem(CHAVE); sessionStorage.removeItem(CHAVE); if (s) (fixa ? localStorage : sessionStorage).setItem(CHAVE, s); } catch (e) {} };
+  const telas = ["#palco", "#login", "#gestao", "#ajustes"];
+  const mostrar = (t) => { telas.forEach((x) => { $(x).hidden = x !== t; }); document.body.style.overflow = t === "#palco" ? "" : "auto"; encaixar(); };
+  const avisar = (el, t) => { el.textContent = t; el.hidden = !t; };
+
+  const TRONO = '<svg class="trono" viewBox="70 165 164 216" aria-hidden="true">'
+    + '<path fill="#ffcf3f" d="M125 171.5 140.500 182 152 168l11.500 14 15-10.500-6 22h-41z"/><circle cx="152" cy="186.500" r="3.500" fill="#c7102e"/>'
+    + '<path fill="#ffcf3f" d="M105 275v-46c0-22 16-34 47-34s47 12 47 34v46z"/>'
+    + '<path fill="#c7102e" d="M113 298v-66c0-19 11-28.500 39-28.500s39 9.500 39 28.500v66z"/>'
+    + '<g stroke="#7d0a20" stroke-width="1.800" fill="none"><path d="M152 203.500V298M113 235l39 33.500 39-33.500M113 276l39-41 39 41"/></g>'
+    + '<g fill="#ffcf3f"><circle cx="152" cy="235" r="3.500"/><circle cx="132.500" cy="253" r="3.500"/><circle cx="171.500" cy="253" r="3.500"/><circle cx="152" cy="268.500" r="3.500"/>'
+    + '<path d="M85 275h28v51.500H85zM191 275h28v51.500h-28zM93.500 321h117v16.500h-117zM95 337.500h15L107 367H96zM194 337.500h15l-1 29.500h-11z"/></g>'
+    + '<path fill="#e3203e" d="M81 261.500h31.500V275H81zM191.500 261.500H223V275h-31.500zM102.500 297.500h100l5 23.500h-111z"/><path fill="#c7102e" d="M73 367h158v9.500H73z"/></svg>';
+  const COROA = '<svg viewBox="0 0 34 30" role="img" aria-label="Líder"><path fill="#0b1c90" d="M1 5l8.500 6.500L17 1l7.500 10.500L33 5l-3.500 17h-25zM4.500 25h25v3.500h-25z"/></svg>';
+
+  function lado(papel, d) {
+    const S = papel === "sdr", rei = d.pessoas.find((p) => p.nome === d.rei) || null;
+    const cols = S ? [["Agendou", "agendou"], ["Realizadas", "realizadas"], ["No-show", "noshow"], ["Vendas", "vendas"]] : [["Realizadas", "realizadas"], ["Vendas", "vendas"]];
+    return '<div class="rei">' + TRONO
+      + '<div class="tit">MESA DO REI · ' + (S ? "SDR" : "CLOSER") + '</div><div class="quem">' + esc(d.rei || "Vaga") + "</div>"
+      + '<div class="tempo">' + (d.meses ? "<b>" + d.meses + "</b>" + (d.meses === 1 ? "mês" : "meses seguidos") : "") + "</div>"
+      + '<div class="vals"><span>Vendido</span><b>' + int(rei && rei.vendido) + '</b><span>Recolhido</span><b class="rec">' + int(rei && rei.recolhido) + "</b></div>"
+      + '<div class="faixas"><span>Comissão</span>' + d.faixas.map((f, i) => '<i class="' + (i < d.faixa ? "ok" : i === d.faixa ? "prox" : "") + '">' + pct(f) + "</i>").join("") + "</div></div>"
+      + '<div class="quadro"><div class="lin cab"><span class="pap">' + (S ? "SDR" : "CLOSER") + "</span>" + cols.map((c) => "<span>" + c[0] + "</span>").join("") + "<span>Vendido</span><span>Recolhido</span></div>"
+      + d.pessoas.map((p) => { const l = p.pos === 1 && p.recolhido > 0; return '<div class="lin p' + (l ? " lider" : "") + '"><span class="pos">' + (l ? COROA : p.pos + "º") + "</span><span>" + esc(p.nome) + "</span>"
+        + cols.map((c) => "<span>" + int(p[c[1]]) + "</span>").join("") + "<span>" + int(p.vendido) + '</span><span class="rec">' + int(p.recolhido) + "</span></div>"; }).join("") + "</div>"
+      + '<div class="mais"><h2><b>COMISSÃO A MAIS</b> · após as 18h e fim de semana</h2><ul>'
+      + d.pessoas.map((p) => '<li class="' + (Math.round(p.comissao_mais) ? "" : "zero") + '">' + esc(p.nome) + "<div><small>R$</small>" + int(p.comissao_mais) + "</div></li>").join("") + "</ul></div>";
+  }
+
+  function relogio() {
+    const a = new Date();
+    const d = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, weekday: "long", day: "2-digit", month: "2-digit" }).format(a);
+    $("#dia").textContent = d.charAt(0).toUpperCase() + d.slice(1);
+    $("#hora").textContent = hhmm(a);
+  }
+  const hhmm = (d) => new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(d);
+
+  function encaixar() {
+    const w = innerWidth, h = innerHeight, pe = w < h, W = pe ? 988 : 1920, H = pe ? 2180 : 1080;
+    document.body.classList.toggle("pe", pe);
+    const p = $("#palco"); p.style.height = H + "px";
+    const k = pe ? w / W : Math.min(w / W, h / H);
+    p.style.transform = "translate(" + (w - W * k) / 2 + "px," + (pe ? 0 : (h - H * k) / 2) + "px) scale(" + k + ")";
+    p.style.marginBottom = pe ? (H * k - H) + "px" : "";
+    document.querySelectorAll(".quem").forEach((q) => { q.style.transform = ""; const m = 430; if (q.scrollWidth > m) q.style.transform = "scale(" + m / q.scrollWidth + ")"; });
+  }
+
+  let ultima = null;
+  function desenhar() {
+    $("#mes").innerHTML = "<b>" + nomeMes(dados.mes) + "</b> " + dados.mes.slice(0, 4);
+    $("#sdr").innerHTML = lado("sdr", dados.sdr);
+    $("#closer").innerHTML = lado("closer", dados.closer);
+    const s = dados.sem_sdr;
+    avisar($("#falta"), s.n ? (s.n === 1 ? "1 venda ainda sem SDR" : s.n + " vendas ainda sem SDR") + " (R$ " + int(s.valor) + ")" : "");
+    situacao(false); encaixar();
+  }
+  function situacao(falhou) {
+    const e = $("#estado"); e.className = falhou ? "erro" : "";
+    e.textContent = falhou ? "Sem conexão · números de " + hhmm(ultima) : "Clint e Conta Azul · atualizado às " + hhmm(ultima);
+  }
+
+  async function carregar() {
+    const n = ++pedido, r = await rpc("mr_painel", { p_senha: senha, p_mes: mes });
+    if (n !== pedido) return true;                      // chegou resposta mais nova ou trocou de mês
+    if (r && r.ok) { dados = r; ultima = new Date(); desenhar(); return true; }
+    if (r && r.erro === "senha_incorreta") { guardar(null); senha = null; mostrar("#login"); avisar($("#login-msg"), dados ? "A senha mudou. Entre de novo." : ""); return false; }
+    if (dados) { situacao(true); return true; }
+    avisar($("#login-msg"), erro(r));
+    return false;
+  }
+
+  $("#form-login").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const f = ev.target, b = f.querySelector("button"), s = f.senha.value;
+    b.disabled = true; avisar($("#login-msg"), "");
+    const r = await rpc("mr_painel", { p_senha: s, p_mes: null });
+    b.disabled = false;
+    if (!r || !r.ok) { avisar($("#login-msg"), erro(r)); return; }
+    senha = s; guardar(s, f.lembrar.checked); f.senha.value = "";
+    dados = r; ultima = new Date(); mostrar("#palco"); desenhar(); manterAcesa();
+  });
+
+  // setas do teclado ou do controle da TV: meses anteriores
+  addEventListener("keydown", (ev) => {
+    if ($("#palco").hidden || !dados || (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight")) return;
+    const [a, m] = dados.mes.split("-").map(Number), d = new Date(Date.UTC(a, m - 1 + (ev.key === "ArrowLeft" ? -1 : 1), 1)), novo = d.toISOString().slice(0, 7);
+    if (novo < dados.mes_inicio || novo > dados.mes_atual) return;
+    mes = novo === dados.mes_atual ? null : novo; carregar();
+  });
+
+  // ---------- ajustes ----------
+  $("#abrir-ajustes").addEventListener("click", () => {
+    if (!senhaGestao && dados.nivel === "gestao") senhaGestao = senha;
+    if (senhaGestao) abrirAjustes(); else { mostrar("#gestao"); $("#form-gestao").senha.focus(); }
+  });
+  const voltar = () => { mostrar("#palco"); carregar(); };
+  $("#gestao-voltar").addEventListener("click", voltar);
+  $("#aj-voltar").addEventListener("click", voltar);
+  $("#form-gestao").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const f = ev.target; senhaGestao = f.senha.value; f.senha.value = ""; avisar($("#gestao-msg"), "");
+    await abrirAjustes();
+  });
+  const opcoes = (lista, atual, vazio) => '<option value="">' + esc(vazio) + "</option>" + lista.map((o) => '<option value="' + esc(o[0]) + '"' + (String(atual) === o[0] ? " selected" : "") + ">" + esc(o[1]) + "</option>").join("");
+  async function abrirAjustes() {
+    const r = await rpc("mr_ajustes", { p_senha: senhaGestao, p_mes: dados.mes });
+    if (!r || !r.ok) { if (r && r.erro === "rede" && !$("#ajustes").hidden) { $("#aj-msg").textContent = erro(r); return; } senhaGestao = null; mostrar("#gestao"); avisar($("#gestao-msg"), erro(r)); return; }
+    $("#aj-tit").textContent = "Vendas de " + nomeMes(dados.mes).toLowerCase() + " de " + dados.mes.slice(0, 4);
+    const par = (l) => l.map((x) => [x, x]);
+    $("#aj-corpo").innerHTML = r.vendas.map((v) => '<tr data-e="' + esc(v.empresa_id) + '" data-v="' + esc(v.venda_id) + '"><td>' + v.data.slice(8) + "/" + v.data.slice(5, 7) + "</td><td>" + esc(v.cliente) + "<small>Vendedor: " + esc(v.vendedor || "—") + "</small></td><td>" + esc(v.reuniao || "Não encontrada")
+      + '</td><td class="n">' + int(v.vendido) + '</td><td class="n">' + int(v.recolhido)
+      + '</td><td><select data-c="sdr" aria-label="SDR" class="' + (v.sdr ? "" : "falta") + '">' + opcoes(par(r.sdrs), v.m_sdr, v.m_sdr ? "Automático" : v.sdr ? "Automático: " + v.sdr : "Escolher SDR")
+      + '</select></td><td><select data-c="closer" aria-label="Closer">' + opcoes(par(r.closers), v.m_closer, v.m_closer ? "Automático" : v.closer ? "Automático: " + v.closer : "Fora do quadro")
+      + '</select></td><td><select data-c="fora" aria-label="Após 18h ou fim de semana">' + opcoes([["true", "Sim"], ["false", "Não"]], v.m_fora, v.m_fora === null ? "Automático: " + (v.fora ? "sim" : "não") : "Automático") + "</select></td></tr>").join("")
+      || '<tr><td colspan="8">Nenhuma venda neste mês.</td></tr>';
+    mostrar("#ajustes");
+  }
+  $("#aj-corpo").addEventListener("change", async (ev) => {
+    const s = ev.target, tr = s.closest("tr"); s.disabled = true; $("#aj-msg").textContent = "Salvando…";
+    const r = await rpc("mr_salvar_venda", { p_senha: senhaGestao, p_empresa: tr.dataset.e, p_venda: tr.dataset.v, p_campo: s.dataset.c, p_valor: s.value });
+    if (r && r.ok) await abrirAjustes();
+    s.disabled = false;
+    $("#aj-msg").textContent = r && r.ok ? "Salvo." : erro(r);
+  });
+
+  // ---------- TV ----------
+  async function manterAcesa() { try { if ("wakeLock" in navigator && document.visibilityState === "visible") await navigator.wakeLock.request("screen"); } catch (e) {} }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { manterAcesa(); if (senha && !$("#palco").hidden) carregar(); } });
+  addEventListener("resize", encaixar);
+  setInterval(relogio, 1000); relogio();
+  setInterval(() => { if (senha && !$("#palco").hidden) carregar(); }, ATUALIZA_MS);
+
+  (async () => {
+    senha = lerSenha();
+    if (senha && await carregar()) { mostrar("#palco"); manterAcesa(); return; }
+    if (senha) { mostrar("#login"); const t = setInterval(async () => { if (dados || !senha) return clearInterval(t); if (await carregar() && dados) { clearInterval(t); mostrar("#palco"); manterAcesa(); } }, 15000); return; }
+    mostrar("#login");
+  })();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(encaixar);
+})();
+</script>
+</body>
+</html>
