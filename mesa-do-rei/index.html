@@ -344,7 +344,7 @@ td select.falta{border-color:var(--gold);background:#fff4cf}
     if (r && r.ok) { dados = r; ultima = new Date(); desenhar(); return true; }
     if (r && r.erro === "senha_incorreta") { guardar(null); senha = null; mostrar("#login"); avisar($("#login-msg"), dados ? "A senha mudou. Entre de novo." : ""); return false; }
     if (dados) { situacao(true); return true; }
-    avisar($("#login-msg"), erro(r));
+    avisar($("#login-msg"), r && r.erro === "bloqueado" ? erro(r) : "Buscando os números… o painel abre sozinho em instantes.");
     return false;
   }
 
@@ -445,7 +445,7 @@ td select.falta{border-color:var(--gold);background:#fff4cf}
   (async () => {
     senha = lerSenha();
     if (senha && await carregar()) { mostrar("#palco"); manterAcesa(); return; }
-    if (senha) { mostrar("#login"); const t = setInterval(async () => { if (dados || !senha) return clearInterval(t); if (await carregar() && dados) { clearInterval(t); mostrar("#palco"); manterAcesa(); } }, 15000); return; }
+    if (senha) { mostrar("#login"); const t = setInterval(async () => { if (dados || !senha) return clearInterval(t); if (await carregar() && dados) { clearInterval(t); mostrar("#palco"); manterAcesa(); } }, 5000); return; }
     mostrar("#login");
   })();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(encaixar);
