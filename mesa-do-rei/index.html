@@ -26,6 +26,9 @@ button,input,select{font:inherit}
 .nome{left:146px;top:47px;width:146px;height:48px}
 .mes{left:300px;right:300px;top:22px;text-align:center;font-size:103px;font-weight:700;line-height:108px;white-space:nowrap}
 .mes b{color:var(--gold);text-transform:uppercase}
+.mes-t{position:relative}
+.aviso{position:absolute;left:100%;top:50%;transform:translateY(-50%);width:250px;margin-left:24px;text-align:left;white-space:normal;font-size:24px;line-height:28px;font-weight:400}
+.aviso:empty{display:none}
 .hoje{right:40px;top:40px;text-align:right;font-size:28px;line-height:36px}
 .hoje b{display:block}
 
@@ -79,7 +82,8 @@ button,input,select{font:inherit}
 
 /* Celular em pé: uma coluna */
 .pe #palco{width:988px}
-.pe .mes{left:0;right:0;top:150px}
+.pe .mes{left:40px;right:0;top:150px;text-align:left}
+.pe .aviso{width:200px;margin-left:22px;line-height:27px}
 .pe .lado{left:40px!important;top:280px}
 .pe #closer{top:1174px;left:40px!important}
 .pe .rodape{top:auto;bottom:0;height:auto;padding:0 0 14px;flex-wrap:wrap;gap:8px 26px;font-size:26px}
@@ -210,6 +214,8 @@ td select.falta{border-color:var(--gold);background:#fff4cf}
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const int = (v) => Math.round(Number(v) || 0).toLocaleString("pt-BR");
   const pct = (v) => Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
+  // Aviso ao lado do ano. Para tirar, deixe o texto vazio: "".
+  const AVISO = "Painel em processo de validação de dados. Números fictícios.";
   const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
   const nomeMes = (m) => MESES[Number(m.slice(5)) - 1];
   const ERROS = { senha_incorreta: "Senha incorreta.", bloqueado: "Muitas tentativas erradas. Aguarde 15 minutos e tente de novo.", rede: "Sem conexão. Tente de novo em instantes.", dados_invalidos: "Não foi possível salvar essa escolha." };
@@ -319,7 +325,7 @@ td select.falta{border-color:var(--gold);background:#fff4cf}
 
   let ultima = null;
   function desenhar() {
-    $("#mes").innerHTML = "<b>" + nomeMes(dados.mes) + "</b> " + dados.mes.slice(0, 4);
+    $("#mes").innerHTML = "<span class=\"mes-t\"><b>" + nomeMes(dados.mes) + "</b> " + dados.mes.slice(0, 4) + "<small class=\"aviso\">" + AVISO + "</small></span>";
     $("#sdr").innerHTML = lado("sdr", dados.sdr);
     $("#closer").innerHTML = lado("closer", dados.closer);
     const s = dados.sem_sdr;
