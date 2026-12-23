@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Endereço não encontrado — UNIFM</title>
+<script>
+// Endereço digitado com erro na TV (/Rei, /REI, /mesa, /rei.) vai para a Mesa do Rei.
+(function () {
+  var fim = location.pathname.toLowerCase().replace(/^\/painel-resultados/, '');
+  if (/rei|mesa/.test(fim) && !/^\/mesa-do-rei\/(index\.html)?$/.test(location.pathname.replace(/^\/painel-resultados/, ''))) {
+    location.replace('/painel-resultados/mesa-do-rei/#tv');
+  }
+})();
+</script>
+<style>
+body{margin:0;min-height:100vh;background:#0b2bd6;color:#fff;font-family:Arial,sans-serif;text-align:center}
+main{padding:12vh 24px}
+h1{font-size:40px;margin:0 0 32px}
+a{display:block;max-width:520px;margin:0 auto 20px;padding:24px;border-radius:12px;background:#ffde00;color:#0b1c90;font-size:28px;font-weight:bold;text-decoration:none}
+a:focus{outline:6px solid #fff}
+</style>
+</head>
+<body>
+<main>
+<h1>Endereço não encontrado</h1>
+<a href="/painel-resultados/mesa-do-rei/#tv">Mesa do Rei</a>
+<a href="/painel-resultados/">Painel de Resultados</a>
+</main>
+</body>
+</html>
