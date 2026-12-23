@@ -215,7 +215,7 @@ td select.falta{border-color:var(--gold);background:#fff4cf}
   const int = (v) => Math.round(Number(v) || 0).toLocaleString("pt-BR");
   const pct = (v) => Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
   // Aviso ao lado do ano. Para tirar, deixe o texto vazio: "".
-  const AVISO = "Painel em processo de validação de dados. Números fictícios.";
+  const AVISO = "Painel em validação. Os números ainda podem mudar.";
   const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
   const nomeMes = (m) => MESES[Number(m.slice(5)) - 1];
   const ERROS = { senha_incorreta: "Senha incorreta.", bloqueado: "Muitas tentativas erradas. Aguarde 15 minutos e tente de novo.", rede: "Sem conexão. Tente de novo em instantes.", dados_invalidos: "Não foi possível salvar essa escolha." };
