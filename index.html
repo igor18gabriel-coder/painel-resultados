@@ -174,6 +174,7 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
 /* IMR */
 .imr{display:grid;gap:clamp(10px,1.2cqi,16px)}
 .imr-filtros{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end}
+.dre-aviso{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:rgba(245,196,0,.14);border:1px solid rgba(245,196,0,.55);font-size:14px;line-height:1.4}
 .imr-filtros .campo{min-width:200px}
 .imr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:clamp(8px,1cqi,14px)}
 .imr-kpis .card{min-height:auto;padding:16px 14px}
@@ -388,10 +389,11 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
 
   <div id="aba-dre" class="imr dre" hidden>
     <div class="imr-filtros">
-      <label class="campo">Mês (fechado)<select id="dre-mes"></select></label>
+      <label class="campo">Mês<select id="dre-mes"></select></label>
       <label class="campo">Empresa<select id="dre-empresa"></select></label>
       <span class="status" id="dre-status"></span>
     </div>
+    <p class="dre-aviso" id="dre-previa" hidden></p>
     <div class="dre-kpis" id="dre-kpis"></div>
     <div class="dre-grid">
       <div class="painel">
@@ -1097,16 +1099,22 @@ body{color:#fff;font-family:"Roboto Condensed","Arial Narrow","Liberation Sans N
     dre = r;
     const sm = $("#dre-mes"), se = $("#dre-empresa"), ve = se.value;
     if (!sm.options.length) {
-      const ms = []; for (let m = r.ultimo_fechado, i = 0; i < 12; i++, m = somaMes(m, -1)) ms.push(m);
-      sm.replaceChildren(...ms.map((m) => new Option(nomeMes(m) + (m === r.ultimo_fechado ? " (último fechado)" : ""), m)));
+      // mês atual entra como prévia (em andamento), acima do último fechado
+      const ms = [somaMes(r.ultimo_fechado, 1)]; for (let m = r.ultimo_fechado, i = 0; i < 12; i++, m = somaMes(m, -1)) ms.push(m);
+      sm.replaceChildren(...ms.map((m, i) => new Option(nomeMes(m) + (i === 0 ? " · prévia (em andamento)" : m === r.ultimo_fechado ? " (último fechado)" : ""), m)));
     }
     sm.value = r.mes;
-    se.replaceChildren(new Option("Consolidado (as duas)", ""), ...r.empresas.map((n) => new Option(n, n)));
+    se.replaceChildren(new Option("Consolidado (todas)", ""), ...r.empresas.map((n) => new Option(n, n)));
     se.value = ve;
+    const previa = r.mes > r.ultimo_fechado, av = $("#dre-previa");
+    av.hidden = !previa;
+    if (previa) av.innerHTML = "<b>Prévia de " + nomeMes(r.mes) + "</b> · mês em andamento. Os números mudam conforme os lançamentos no Conta Azul e esta tela se atualiza sozinha a cada minuto (as contas a pagar são lidas do Conta Azul a cada 10 minutos). Atualizado às " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) + ".";
     $("#dre-status").textContent = "";
     desenharDRE();
   }
   $("#dre-mes").addEventListener("change", () => { dreAbertos.clear(); carregarDRE(); });
+  // prévia do mês em andamento: recarrega sozinha a cada minuto enquanto a aba DRE estiver aberta
+  setInterval(() => { if (abaAtual === "dre" && dre && dre.mes > dre.ultimo_fechado && !document.hidden) carregarDRE(); }, 60000);
   $("#dre-empresa").addEventListener("change", () => desenharDRE());
 
   function desenharDRE() {
